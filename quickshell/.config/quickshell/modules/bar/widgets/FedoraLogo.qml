@@ -18,7 +18,7 @@ Item {
         anchors.centerIn: parent
         source: root.iconsPath + "fedora_2.svg"
         size: root.iconSize + 6
-        tint: Theme.primary
+        tint: Theme.softPrimary
         opacity: ma.containsMouse ? 0.55 : 0.38
         Behavior on opacity { ColorAnimation { duration: 180 } }
         layer.enabled: true
@@ -33,7 +33,7 @@ Item {
         anchors.centerIn: parent
         source: root.iconsPath + "fedora_2.svg"
         size: root.iconSize
-        tint: Theme.primary
+        tint: Theme.softPrimary
         opacity: ma.containsMouse ? 0.82 : 1.0
         Behavior on opacity { ColorAnimation { duration: 150 } }
     }

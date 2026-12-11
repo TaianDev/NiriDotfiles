@@ -21,6 +21,7 @@ Item {
         const n = String(name ?? "").toLowerCase()
         if (n === "date" || n === "1") return 1
         if (n === "task" || n === "tasks" || n === "notes" || n === "2") return 2
+        if (n === "settings" || n === "config" || n === "3") return 3
         return 0
     }
 

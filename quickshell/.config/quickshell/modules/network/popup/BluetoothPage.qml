@@ -248,7 +248,7 @@ Item {
 
                             AppText {
                                 text: "Forget"
-                                color: Theme.err
+                                color: Theme.softError
                                 font.pixelSize: 11
                                 font.bold: true
                                 anchors.centerIn: parent
@@ -292,7 +292,7 @@ Item {
                 ColorOverlay {
                     anchors.fill: refreshIcn
                     source: refreshIcn
-                    color: Theme.primary
+                    color: Theme.softPrimary
                 }
                 RotationAnimation on rotation {
                     running: root.refreshing
@@ -305,7 +305,7 @@ Item {
 
             AppText {
                 text: "Searching..."
-                color: Theme.primary
+                color: Theme.softPrimary
                 font.pixelSize: 12
                 anchors.horizontalCenter: parent.horizontalCenter
             }

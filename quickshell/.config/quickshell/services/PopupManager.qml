@@ -15,6 +15,7 @@ Item {
     readonly property string notificationsId: "notifications"
     readonly property string launcherId: "launcher"
     readonly property string assistantId: "assistant"
+    readonly property string powerId: "power"
     property string activeId: ""
 
     signal closeRequested(string id)

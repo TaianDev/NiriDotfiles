@@ -3,213 +3,247 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
 import "../../core"
 import "../../services"
 import "../../components"
 import "../../components/shell"
 
-PanelWindow {
+// Panel del asistente sobre el shell compartido de morph derecho.
+RightMorphPanel {
     id: panel
 
-    required property var screen
+    open: AssistantService.panelOpen
+    popupId: PopupManager.assistantId
+    panelNamespace: "flare_assistant"
+    panelWidth: 414
+    panelHeight: panel.desiredHeight
+    panelMaxHeight: panel.translatorHeight
 
-    readonly property bool open: AssistantService.panelOpen
-    readonly property int panelWidth: 400
-    readonly property int edgeMargin: 14
-    property real barPopupTopY: 42
-    readonly property int panelVerticalMargin: Math.round((barPopupTopY + edgeMargin) / 2)
     property int currentTab: 0
+    property bool translatorLoaded: false
+    readonly property color assistantAccent: Theme.glassAccentAssistant
+    readonly property color translatorAccent: Theme.glassAccentTranslator
+    // The tab uses a softer primary than the translator's tertiary content.
+    readonly property color translatorTabAccent: Theme.primary
 
-    anchors {
-        top: true
-        bottom: true
-        right: true
-    }
+    panelColor: Theme.surfacePanelFor(panel.assistantAccent)
 
-    margins {
-        top: panel.panelVerticalMargin
-        bottom: panel.panelVerticalMargin
-        right: panel.edgeMargin
-    }
-
-    implicitWidth: panel.panelWidth
-
-    color: "transparent"
-    exclusiveZone: 0
-    surfaceFormat.opaque: false
-    WlrLayershell.namespace: "flare_assistant_" + screen.name
-    WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
-    visible: open || shell.exitRunning
-
-    onOpenChanged: shell.active = open
-
-    onVisibleChanged: {
-        if (visible) Qt.callLater(() => focusHost.forceActiveFocus())
-    }
+    readonly property int headerH: 40
+    readonly property int assistantHeight: 240
+    readonly property int translatorHeight: Math.min(500,
+        Math.max(320, (screen ? screen.height : 1080) - 90))
+    readonly property int desiredHeight: panel.currentTab === 1
+        ? panel.translatorHeight : panel.assistantHeight
 
     Connections {
         target: AssistantService
         function onShowTranslatorRequested(text) {
             panel.currentTab = 1
         }
+        function onPanelOpenChanged() {
+            if (!AssistantService.panelOpen && translatorLoader.item)
+                translatorLoader.item.closeDropdowns()
+        }
     }
 
-    PopupEscCapture {
-        active: panel.open
-        popupId: PopupManager.assistantId
+    onCurrentTabChanged: {
+        if (panel.currentTab === 1)
+            panel.translatorLoaded = true
+        if (panel.currentTab === 0 && translatorLoader.item)
+            translatorLoader.item.closeDropdowns()
+    }
 
-        PopupEnterExit {
-            id: shell
-            anchors.fill: parent
-            active: panel.open
-            fromRight: true
-            panelColor: "transparent"
-            borderAlpha: 0
+    Item {
+        anchors.fill: parent
 
         Item {
-            id: focusHost
-            anchors.fill: parent
-            focus: panel.open
+            id: header
+            width: parent.width
+            height: panel.headerH
 
-            Rectangle {
+            RowLayout {
                 anchors.fill: parent
-                radius: 22
-                color: Theme.surface
-                border.width: 1
-                border.color: Theme.outlineVariant
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                spacing: 8
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    spacing: 0
+                Rectangle {
+                    id: assistantTab
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 30
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: 8
+                    color: "transparent"
 
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 48
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        opacity: panel.currentTab === 0 ? 0 : 1
+                        color: Theme.surfaceControlFillAssistant(panel.assistantAccent)
+                        border.width: Theme.surfaceBorderWidth
+                        border.color: Theme.surfaceControlBorderAssistant(panel.assistantAccent)
+                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 8
-
-                            Rectangle {
-                                id: assistantTab
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 32
-                                radius: 8
-                                color: panel.currentTab === 0
-                                       ? Theme.alpha(Theme.primary, 0.18)
-                                       : (assistantTabMa.containsMouse
-                                          ? Theme.alpha(Theme.inkSurf, 0.05)
-                                          : "transparent")
-
-                                RowLayout {
-                                    id: assistantTabContent
-                                    anchors.centerIn: parent
-                                    spacing: 6
-
-                                    SvgIcon {
-                                        source: AppPaths.iconsDir + "ai.svg"
-                                        size: 16
-                                        tint: panel.currentTab === 0 ? Theme.primary : Theme.inkSurfVar
-                                    }
-
-                                    AppText {
-                                        text: "Assistant"
-                                        color: panel.currentTab === 0 ? Theme.inkSurf : Theme.inkSurfVar
-                                        font.pixelSize: 13
-                                        font.weight: Font.DemiBold
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: assistantTabMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: panel.currentTab = 0
-                                }
-                            }
-
-                            Rectangle {
-                                id: translatorTab
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 32
-                                radius: 8
-                                color: panel.currentTab === 1
-                                       ? Theme.alpha(Theme.primary, 0.18)
-                                       : (translatorTabMa.containsMouse
-                                          ? Theme.alpha(Theme.inkSurf, 0.05)
-                                          : "transparent")
-
-                                RowLayout {
-                                    id: translatorTabContent
-                                    anchors.centerIn: parent
-                                    spacing: 6
-
-                                    SvgIcon {
-                                        source: AppPaths.iconsDir + "translate.svg"
-                                        size: 16
-                                        tint: panel.currentTab === 1 ? Theme.primary : Theme.inkSurfVar
-                                    }
-
-                                    AppText {
-                                        text: "Translator"
-                                        color: panel.currentTab === 1 ? Theme.inkSurf : Theme.inkSurfVar
-                                        font.pixelSize: 13
-                                        font.weight: Font.DemiBold
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: translatorTabMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: panel.currentTab = 1
-                                }
-                            }
-                        }
+                        SurfaceHighlight { cornerRadius: parent.radius; strength: Theme.glassHighlight }
                     }
 
                     Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 1
-                        color: Theme.outlineVariant
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: Theme.surfaceActiveFillAssistant(panel.assistantAccent)
+                        border.width: Theme.surfaceBorderWidth
+                        border.color: Theme.surfaceActiveBorderAssistant(panel.assistantAccent)
+                        opacity: panel.currentTab === 0 ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     }
 
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: Theme.surfaceHoverAssistant(panel.assistantAccent)
+                        opacity: assistantTabMa.containsMouse && panel.currentTab !== 0 ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
 
-                        Item {
-                            id: carousel
-                            width: parent.width * 2
-                            height: parent.height
-                            x: panel.currentTab === 0 ? 0 : -parent.width
-                            Behavior on x { NumberAnimation { duration: 350; easing.type: Easing.OutQuart } }
+                    RowLayout {
+                        anchors.centerIn: parent
+                        spacing: 6
 
-                            AssistantTab {
-                                width: parent.width / 2
-                                height: parent.height
-                                x: 0
-                            }
-
-                            TranslatorTab {
-                                width: parent.width / 2
-                                height: parent.height
-                                x: parent.width / 2
-                            }
+                        SvgIcon {
+                            source: AppPaths.iconsDir + "ai.svg"
+                            size: 15
+                            tint: panel.currentTab === 0 ? panel.assistantAccent : Theme.inkSurfVar
                         }
+
+                        AppText {
+                            text: "Assistant"
+                            color: panel.currentTab === 0 ? Theme.inkSurf : Theme.inkSurfVar
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    MouseArea {
+                        id: assistantTabMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.currentTab = 0
+                    }
+                }
+
+                Rectangle {
+                    id: translatorTab
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 30
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: 8
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        opacity: panel.currentTab === 1 ? 0 : 1
+                        color: Theme.surfaceControlFillAssistant(panel.translatorTabAccent)
+                        border.width: Theme.surfaceBorderWidth
+                        border.color: Theme.surfaceControlBorderAssistant(panel.translatorTabAccent)
+                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+                        SurfaceHighlight { cornerRadius: parent.radius; strength: Theme.glassHighlight }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: Theme.glassMode
+                            ? Theme.surfaceActiveFillAssistant(panel.translatorTabAccent)
+                            : Theme.mix(Theme.surfaceContainerHigh,
+                                        panel.translatorTabAccent,
+                                        Theme.isLight ? 0.12 : 0.15)
+                        border.width: Theme.surfaceBorderWidth
+                        border.color: Theme.glassMode
+                            ? Theme.surfaceActiveBorderAssistant(panel.translatorTabAccent)
+                            : Theme.outlineVariant
+                        opacity: panel.currentTab === 1 ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: Theme.surfaceHoverAssistant(panel.translatorAccent)
+                        opacity: translatorTabMa.containsMouse && panel.currentTab !== 1 ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
+
+                    RowLayout {
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        SvgIcon {
+                            source: AppPaths.iconsDir + "translate.svg"
+                            size: 15
+                            tint: panel.currentTab === 1 ? panel.translatorTabAccent : Theme.inkSurfVar
+                        }
+
+                        AppText {
+                            text: "Translator"
+                            color: panel.currentTab === 1 ? Theme.inkSurf : Theme.inkSurfVar
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    MouseArea {
+                        id: translatorTabMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.currentTab = 1
+                    }
+                }
+
+            }
+        }
+
+        Item {
+            id: content
+            anchors.top: header.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            clip: true
+
+            Item {
+                id: assistantWrap
+                anchors.fill: parent
+                visible: panel.currentTab === 0 || assistantWrap.opacity > 0.01
+                enabled: panel.currentTab === 0
+                opacity: panel.currentTab === 0 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+
+                AssistantTab {
+                    anchors.fill: parent
+                }
+            }
+
+            Item {
+                id: translatorWrap
+                anchors.fill: parent
+                visible: panel.currentTab === 1 || translatorWrap.opacity > 0.01
+                enabled: panel.currentTab === 1
+                opacity: panel.currentTab === 1 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+
+                Loader {
+                    id: translatorLoader
+                    anchors.fill: parent
+                    active: panel.translatorLoaded
+                    sourceComponent: TranslatorTab {
+                        anchors.fill: parent
                     }
                 }
             }
-        }
         }
     }
 }

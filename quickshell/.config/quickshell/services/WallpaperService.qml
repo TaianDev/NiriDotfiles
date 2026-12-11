@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Qt.labs.folderlistmodel
 import "../core"
 
 // WallpaperService — aplica el fondo y genera el tema (pywal + matugen + awww).
@@ -18,6 +19,7 @@ Item {
     // ── Parámetros (matugen / awww) ──
     property string scheme: "scheme-tonal-spot"
     property string mode: "dark"
+    property string style: "glass"          // glass | material
     property real contrast: 0
     property int sourceIndex: 0
     property string transition: "wave"
@@ -25,6 +27,8 @@ Item {
     property bool _loaded: false
 
     readonly property string storePath: AppPaths.homeDir + "/.config/quickshell/wallpaper.json"
+
+    onStyleChanged: Theme.glassMode = style !== "material"
 
     readonly property string applyScript: {
         const url = Qt.resolvedUrl("../scripts/apply_wallpaper.sh").toString()
@@ -43,6 +47,8 @@ Item {
                     const p = JSON.parse(txt)
                     if (typeof p.scheme === "string" && p.scheme !== "") service.scheme = p.scheme
                     if (typeof p.mode === "string" && p.mode !== "") service.mode = p.mode
+                    if (typeof p.style === "string" && p.style !== "") service.style = p.style
+                    if (typeof p.wallpaper === "string" && p.wallpaper !== "") service.wallpaperPath = p.wallpaper
                     if (typeof p.contrast === "number") service.contrast = p.contrast
                     if (typeof p.sourceIndex === "number") service.sourceIndex = p.sourceIndex
                     if (typeof p.transition === "string" && p.transition !== "") service.transition = p.transition
@@ -50,9 +56,13 @@ Item {
                     console.warn("wallpaper: failed to parse wallpaper.json", e)
                 }
             }
+            Theme.glassMode = service.style !== "material"
             service._loaded = true
         }
-        onLoadFailed: if (AppPaths.homeDir !== "") service._loaded = true
+        onLoadFailed: if (AppPaths.homeDir !== "") {
+            Theme.glassMode = service.style !== "material"
+            service._loaded = true
+        }
     }
 
     Connections {
@@ -77,6 +87,8 @@ Item {
         store.setText(JSON.stringify({
             scheme: service.scheme,
             mode: service.mode,
+            style: service.style,
+            wallpaper: service.wallpaperPath,
             contrast: service.contrast,
             sourceIndex: service.sourceIndex,
             transition: service.transition
@@ -91,7 +103,8 @@ Item {
             "--mode", service.mode,
             "--contrast", String(service.contrast),
             "--source-index", String(service.sourceIndex),
-            "--transition", service.transition]
+            "--transition", service.transition,
+            "--fit", SettingsService.wallpaperFit]
 
         stderr: StdioCollector {
             waitForEnd: true
@@ -114,10 +127,61 @@ Item {
     }
 
     function apply(path) {
-        service.save()
         wallpaperPath = path
+        service.save()
         applyProc.path = path
         applyProc.running = false
         applyProc.running = true
+    }
+
+    Process {
+        id: currentWallpaperProc
+        command: ["bash", "-c", "/usr/bin/awww query 2>/dev/null | sed -n 's/.*image: //p' | head -1"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const p = this.text.trim()
+                if (p !== "" && service.wallpaperPath === "")
+                    service.wallpaperPath = p
+            }
+        }
+    }
+
+    Timer {
+        interval: 900; running: true; repeat: false
+        onTriggered: if (service.wallpaperPath === "") currentWallpaperProc.running = true
+    }
+
+    // ── Rotation ──
+    FolderListModel {
+        id: rotationModel
+        folder: AppPaths.wallpapersPath !== "" ? "file://" + AppPaths.wallpapersPath : ""
+        showDirs: false
+        showFiles: true
+        showDotAndDotDot: false
+        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.bmp"]
+    }
+
+    function rotate() {
+        const n = rotationModel.count
+        if (n === 0)
+            return
+        let idx = Math.floor(Math.random() * n)
+        if (n > 1) {
+            let tries = 0
+            while (rotationModel.get(idx, "filePath") === service.wallpaperPath && tries < 6) {
+                idx = Math.floor(Math.random() * n)
+                tries++
+            }
+        }
+        const p = rotationModel.get(idx, "filePath")
+        if (p && p !== "")
+            service.apply(p)
+    }
+
+    Timer {
+        interval: SettingsService.wallpaperRotationMin * 60000
+        running: SettingsService.wallpaperRotationMin > 0
+        repeat: true
+        onTriggered: service.rotate()
     }
 }

@@ -120,7 +120,37 @@ Item {
                 spacing: 4
                 model: root.results
                 interactive: false
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar {
+                    id: clipScroll
+                    policy: ScrollBar.AsNeeded
+                    width: 12
+                    padding: 4
+
+                    contentItem: Rectangle {
+                        implicitWidth: 4
+                        radius: 2
+                        color: Theme.alpha(Theme.glassAccentLauncher,
+                            clipScroll.pressed ? 0.85 : 0.5)
+                    }
+
+                    background: Item { }
+                }
+
+                function scrollBy(pixels) {
+                    const maxY = Math.max(0, contentHeight - height)
+                    contentY = Math.max(0, Math.min(maxY, contentY + pixels))
+                }
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => {
+                        const dy = event.angleDelta.y
+                        if (dy !== 0)
+                            list.scrollBy(-dy / 120 * 72)
+                        event.accepted = true
+                    }
+                }
 
                 delegate: Rectangle {
                     required property var modelData
@@ -131,8 +161,10 @@ Item {
                     height: entry.type === "image" ? 72 : 56
                     radius: 12
                     color: index === root.currentIndex
-                        ? Theme.secondaryContainer
-                        : (rowMa.containsMouse ? Theme.alpha(Theme.inkSurf, 0.06) : "transparent")
+                        ? Theme.surfaceActiveFillLauncher(Theme.glassAccentLauncher)
+                        : (rowMa.containsMouse ? Theme.surfaceHoverLauncher(Theme.glassAccentLauncher) : "transparent")
+                    border.width: index === root.currentIndex ? Theme.surfaceBorderWidth : 0
+                    border.color: Theme.surfaceActiveBorderLauncher(Theme.glassAccentLauncher)
                     Behavior on color { ColorAnimation { duration: 120 } }
 
                     RowLayout {
@@ -145,7 +177,7 @@ Item {
                             Layout.preferredWidth: 48
                             Layout.preferredHeight: 48
                             radius: 8
-                            color: Theme.surfaceVariant
+                            color: Theme.surfaceControlFillLauncher(Theme.glassAccentLauncher)
                             clip: true
 
                             Image {

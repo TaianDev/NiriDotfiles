@@ -1,4 +1,12 @@
 module network
 NetworkPill 1.0 NetworkPill.qml
+NetworkMenu 1.0 NetworkMenu.qml
+NetworkTabs 1.0 NetworkTabs.qml
+WifiTab 1.0 WifiTab.qml
+BluetoothTab 1.0 BluetoothTab.qml
+VpnTab 1.0 VpnTab.qml
+NetworkActionButton 1.0 NetworkActionButton.qml
+NetworkIconBadge 1.0 NetworkIconBadge.qml
+NetworkCard 1.0 NetworkCard.qml
 WifiModule 1.0 WifiModule.qml
 BluetoothModule 1.0 BluetoothModule.qml

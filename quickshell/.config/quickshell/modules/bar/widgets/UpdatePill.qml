@@ -61,12 +61,12 @@ PillBase {
         SvgIcon {
             source: AppPaths.iconsDir + "ghost.svg"
             size: 14
-            tint: Theme.inkSecCont
+            tint: Theme.softOnSecondary
         }
 
         AppText {
             text: root.dnfCount.toString()
-            color: Theme.inkSecCont
+            color: Theme.softOnSecondary
             font.pixelSize: 12
             font.bold: true
         }
@@ -79,12 +79,12 @@ PillBase {
         SvgIcon {
             source: AppPaths.iconsDir + "packages.svg"
             size: 14
-            tint: Theme.inkSecCont
+            tint: Theme.softOnSecondary
         }
 
         AppText {
             text: root.flatpakCount.toString()
-            color: Theme.inkSecCont
+            color: Theme.softOnSecondary
             font.pixelSize: 12
             font.bold: true
         }

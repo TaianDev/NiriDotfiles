@@ -8,6 +8,37 @@ Item {
     id: root
     visible: false
 
+    property bool panelOpen: false
+
+    onPanelOpenChanged: {
+        if (!root.panelOpen)
+            PopupManager.notifyClosed(PopupManager.powerId)
+    }
+
+    Connections {
+        target: PopupManager
+        function onCloseRequested(id) {
+            if (id === PopupManager.powerId)
+                root.panelOpen = false
+        }
+    }
+
+    function openPanel() {
+        PopupManager.openExclusive(PopupManager.powerId)
+        root.panelOpen = true
+    }
+
+    function closePanel() {
+        root.panelOpen = false
+    }
+
+    function togglePanel() {
+        if (root.panelOpen)
+            root.closePanel()
+        else
+            root.openPanel()
+    }
+
     function lock() {
         lockRunner.running = false
         lockRunner.running = true
@@ -26,6 +57,11 @@ Item {
     function poweroff() {
         poweroffRunner.running = false
         poweroffRunner.running = true
+    }
+
+    function reboot() {
+        rebootRunner.running = false
+        rebootRunner.running = true
     }
 
     function executeCommand(cmd) {
@@ -55,7 +91,19 @@ Item {
     }
 
     Process {
+        id: rebootRunner
+        command: ["systemctl", "reboot"]
+    }
+
+    Process {
         id: cmdRunner
         command: ["true"]
+    }
+
+    IpcHandler {
+        target: "power_menu"
+        function toggle(): void { root.togglePanel() }
+        function open(): void { root.openPanel() }
+        function close(): void { root.closePanel() }
     }
 }

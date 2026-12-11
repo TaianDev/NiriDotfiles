@@ -187,3 +187,29 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 # opencode
 export PATH=/home/taian/.opencode/bin:$PATH
+
+export PATH=$PATH:/home/taian/.spicetify
+
+# ─── TRANSIENT PROMPT (starship) ─────────────────────────────
+# Reemplaza el prompt anterior por "ruta + carácter", conservando
+# el comando y su salida. Requiere starship >= 1.26 (--profile).
+TRANSIENT_PROMPT="${PROMPT// prompt / prompt --profile transient }"
+NORMAL_PROMPT="$PROMPT"
+NORMAL_RPROMPT="$RPROMPT"
+
+_starship_transient_prompt() {
+    # No colapsar cuando se pulsa Enter en una línea vacía.
+    [[ -z $BUFFER ]] && return
+    PROMPT="$TRANSIENT_PROMPT"
+    RPROMPT=""
+    zle .reset-prompt
+}
+
+_starship_restore_prompt() {
+    PROMPT="$NORMAL_PROMPT"
+    RPROMPT="$NORMAL_RPROMPT"
+}
+
+autoload -Uz add-zle-hook-widget add-zsh-hook
+add-zle-hook-widget zle-line-finish _starship_transient_prompt
+add-zsh-hook precmd _starship_restore_prompt

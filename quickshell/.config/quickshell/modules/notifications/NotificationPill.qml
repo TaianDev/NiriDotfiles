@@ -19,7 +19,7 @@ Item {
         anchors.centerIn: parent
         source: root.iconsPath + "notifications.svg"
         size: root.iconSize
-        tint: Theme.tertiary
+        tint: Theme.softTertiary
         opacity: ma.containsMouse ? 0.65 : 1.0
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }

@@ -21,7 +21,7 @@ Item {
     readonly property bool airplaneMode: status.airplaneMode
     readonly property bool dndMode: status.dndMode
     readonly property bool nightMode: status.nightMode
-    readonly property bool caffeineMode: status.caffeineMode
+    readonly property bool caffeineMode: CaffeineService.enabled
     readonly property real sysVol: AudioService.volume
     readonly property bool sysVolMute: AudioService.muted
     readonly property real sysMic: AudioService.micVolume
@@ -50,7 +50,7 @@ Item {
                     : "Off"
                 isToggled: root.wifiEnabled
                 iconSource: root.wifiEnabled
-                    ? root.iconsPath + "wifi-full.svg"
+                    ? root.iconsPath + "wifi-full1.svg"
                     : root.iconsPath + "no-wifi.svg"
                 iconTint: root.wifiEnabled ? Theme.primary : Theme.inkSurf
                 onToggleClicked: status.setWifiEnabled(!root.wifiEnabled)
@@ -114,7 +114,7 @@ Item {
                 title: "Caffeine"
                 isToggled: root.caffeineMode
                 activeColor: Theme.primary
-                onClicked: status.setCaffeineMode(!root.caffeineMode)
+                onClicked: CaffeineService.toggle()
             }
         }
 
@@ -190,9 +190,13 @@ Item {
                         }
                     }
 
-                    color: pwrMa.containsMouse
-                           ? Theme.alpha(Theme.inkSurf, 0.15)
-                           : Theme.alpha(Theme.surfaceVariant, 0.6)
+                    color: Theme.glassMode
+                        ? (pwrMa.containsMouse
+                            ? Theme.surfaceOverlay(Theme.inkSurf, 0.15)
+                            : Theme.surfaceOverlay(Theme.surfaceVariant, 0.6))
+                        : (pwrMa.containsMouse
+                            ? Theme.hoverOn(Theme.surfaceContainerHigh)
+                            : Theme.surfaceContainerHigh)
                     Behavior on color { ColorAnimation { duration: 150 } }
 
                     Image {

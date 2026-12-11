@@ -38,7 +38,7 @@ the end.
 
 | Package | Notes |
 | --- | --- |
-| `matugen` | Generates Theme.qml (`~/.local/state/quickshell/`), gtk.css, colors.kdl, swayosd, wlogout |
+| `matugen` | Generates Theme.qml (`~/.local/state/quickshell/`), gtk.css (gtk-3.0/gtk-4.0), colors.kdl, hyprmusic colors.json. Optional templates (commented out by default): wlogout `colors.css`, Spicetify `color.ini`, swayosd `style.css` |
 | `python3-pywal` | `wal`; kitty colors |
 | `adw-gtk3-theme` | GTK theme (`adw-gtk3` / `adw-gtk3-dark`) |
 | `papirus-icon-theme` | Icons (`Papirus-Dark`) |
@@ -49,7 +49,7 @@ the end.
 | Package | Notes |
 | --- | --- |
 | `awww` | Wallpaper daemon (`awww-daemon`, `awww img`, `awww query`) |
-| `swayosd` | Volume/brightness OSD |
+| `swayosd` | Legacy OSD (optional). Volume/brightness/media OSD is now built into Quickshell (`modules/osd`); swayosd is no longer autostarted or called by the keybinds |
 | `wlsunset` | Night light |
 | `swayidle` | Idle/lock/suspend (`niri/.config/niri/scripts/idle.sh`) |
 | `hyprpolkitagent` | Polkit authentication agent |
@@ -64,6 +64,7 @@ the end.
 | `pipewire` | Audio server |
 | `pipewire-pulseaudio` | PulseAudio server (binary `pipewire-pulse`) |
 | `wireplumber` | Session manager (`wpctl`) |
+| `pipewire-utils` | `pw-dump` (audio profiles in the music menu, `AudioBackend`) |
 | `pulseaudio-utils` | `paplay` (alarm sound) |
 | `sound-theme-freedesktop` | Provides `alarm-clock-elapsed.oga` |
 | `brightnessctl` | Brightness |
@@ -134,6 +135,13 @@ demand via D-Bus/systemd. Enable its user unit with
   (set `SUNSET_CURSORS_SRC=/path/to/Sunset-cursors` for `install.sh`).
 - **Wallpapers:** tracked in this repo (`wallpapers/Pictures/Wallpapers`) and
   stowed to `~/Pictures/Wallpapers`.
+- **Spicetify (optional):** the CLI is installed separately to `~/.spicetify`
+  by the official install script (not a dnf package). This repo stows the
+  matugen-driven theme (`spicetify/` → `~/.config/spicetify/Themes/matugen/`);
+  the `color.ini` matugen template is commented out in
+  `matugen/.config/matugen/config.toml` — enable it if you use Spicetify.
+  Live reload helper: `niri/.config/niri/scripts/spicetify-watch.sh` (needs the
+  Flatpak Spotify started once with `--remote-debugging-port=9222`).
 
 ## Usually not in the base repos (COPR / pip)
 

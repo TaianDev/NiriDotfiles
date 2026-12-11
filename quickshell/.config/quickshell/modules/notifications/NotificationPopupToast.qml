@@ -87,6 +87,7 @@ Item {
         interval: 40
         repeat: true
         running: toast.autoDismiss && !hoverMa.containsMouse && !exitAnim.running
+            && !NotificationService.panelOpen
         onTriggered: {
             toast.elapsedMs += interval
             progressFill.width = Math.max(0, progressTrack.width * (1 - toast.elapsedMs / toast.dismissMs))

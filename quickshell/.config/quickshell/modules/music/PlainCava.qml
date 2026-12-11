@@ -8,6 +8,7 @@ Item {
 
     property bool active: true
     property int barCount: 32
+    property int barAnimationDuration: 90
     property color barColor: Theme.primary
     property var levels: []
 
@@ -70,6 +71,13 @@ Item {
                 height: Math.max(1, bars.height * (root.levels.length > index ? root.levels[index] : 0))
                 anchors.bottom: parent.bottom
                 color: root.barColor
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: root.barAnimationDuration
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
         }
     }

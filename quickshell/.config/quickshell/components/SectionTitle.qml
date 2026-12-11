@@ -10,13 +10,25 @@ Rectangle {
     property string label: ""
     property int iconSize: 12
     property int fontSize: 11
+    property bool tinted: false
+    property color accent: Theme.primary
 
     implicitWidth: row.implicitWidth + 20
     implicitHeight: 24
     radius: 999
-    color: Theme.alpha(Theme.inkSurf, 0.06)
+    color: root.tinted
+        ? Theme.surfaceControlFillFor(root.accent)
+        : Theme.surfaceNeutralFill()
     border.width: 1
-    border.color: Theme.alpha(Theme.inkSurf, 0.08)
+    border.color: root.tinted
+        ? (Theme.glassMode
+            ? Theme.surfaceControlBorderFor(root.accent)
+            : Theme.alpha(root.accent, 0.22))
+        : (Theme.glassMode
+            ? Theme.surfaceNeutralBorder()
+            : Theme.alpha(Theme.outline, 0.18))
+
+    SurfaceHighlight { visible: root.tinted && Theme.glassMode; cornerRadius: parent.radius }
 
     Row {
         id: row
@@ -36,7 +48,7 @@ Rectangle {
                 sourceSize.height: root.iconSize
                 fillMode: Image.PreserveAspectFit
                 layer.enabled: true
-                layer.effect: ColorOverlay { color: Theme.primary }
+                layer.effect: ColorOverlay { color: root.tinted ? root.accent : Theme.softPrimary }
             }
         }
 

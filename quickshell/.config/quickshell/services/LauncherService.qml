@@ -10,6 +10,7 @@ Item {
     readonly property int modeWallpapers: 1
     readonly property int modeWeb: 2
     readonly property int modeClipboard: 3
+    readonly property int modeEmoji: 4
 
     property int mode: modeApps
     property string query: ""
@@ -23,6 +24,8 @@ Item {
             return modeWeb
         if (n === "clipboard" || n === "clip" || n === "3")
             return modeClipboard
+        if (n === "emoji" || n === "emojis" || n === "4")
+            return modeEmoji
         return modeApps
     }
 
@@ -34,12 +37,13 @@ Item {
     }
 
     function cycleMode(delta) {
-        root.setMode((root.mode + delta + 4) % 4)
+        root.setMode((root.mode + delta + 5) % 5)
     }
 
+    readonly property int defaultMode: modeFromName(SettingsService.launcherMode)
+
     function open(m) {
-        if (m !== undefined && m !== null)
-            root.mode = m
+        root.mode = (m !== undefined && m !== null) ? m : root.defaultMode
         PopupManager.openExclusive(PopupManager.launcherId)
         Qt.callLater(() => { root.isOpened = true })
     }
@@ -79,7 +83,7 @@ Item {
 
     IpcHandler {
         target: "app_launcher"
-        function toggle(): void { root.toggle(root.modeApps) }
+        function toggle(): void { root.toggle() }
     }
 
     IpcHandler {

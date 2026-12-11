@@ -46,7 +46,7 @@ Item {
             return
         }
 
-        let engine = root.engines[0]
+        let engine = root.engines.find(e => e.id === SettingsService.searchEngine) ?? root.engines[0]
         let term = raw
         const sp = raw.indexOf(" ")
         if (sp > 0) {
@@ -109,14 +109,27 @@ Item {
         if (!result)
             return
 
-        // Zen is installed as a Flatpak (app.zen_browser.zen). Use xdg-open so
-        // the default browser is respected for normal tabs, and the Flatpak
-        // command for private windows.
-        if (isPrivate)
-            Quickshell.execDetached(["flatpak", "run", "app.zen_browser.zen",
-                "--private-window", result.url])
-        else
+        // Launch using the browser chosen in Settings.
+        const browser = SettingsService.browser
+        if (browser === "zen") {
+            Quickshell.execDetached(isPrivate
+                ? ["flatpak", "run", "app.zen_browser.zen", "--private-window", result.url]
+                : ["flatpak", "run", "app.zen_browser.zen", result.url])
+        } else if (browser === "firefox") {
+            Quickshell.execDetached(isPrivate
+                ? ["firefox", "--private-window", result.url]
+                : ["firefox", result.url])
+        } else if (browser === "chromium") {
+            Quickshell.execDetached(isPrivate
+                ? ["chromium", "--incognito", result.url]
+                : ["chromium", result.url])
+        } else if (browser === "brave") {
+            Quickshell.execDetached(isPrivate
+                ? ["brave-browser", "--incognito", result.url]
+                : ["brave-browser", result.url])
+        } else {
             Quickshell.execDetached(["xdg-open", result.url])
+        }
 
         root.launched()
     }
@@ -141,8 +154,10 @@ Item {
             height: 52
             radius: 12
             color: index === root.currentIndex
-                ? Theme.secondaryContainer
-                : (rowMa.containsMouse ? Theme.alpha(Theme.inkSurf, 0.06) : "transparent")
+                ? Theme.surfaceActiveFillLauncher(Theme.glassAccentLauncher)
+                : (rowMa.containsMouse ? Theme.surfaceHoverLauncher(Theme.glassAccentLauncher) : "transparent")
+            border.width: index === root.currentIndex ? Theme.surfaceBorderWidth : 0
+            border.color: Theme.surfaceActiveBorderLauncher(Theme.glassAccentLauncher)
             Behavior on color { ColorAnimation { duration: 120 } }
 
             RowLayout {

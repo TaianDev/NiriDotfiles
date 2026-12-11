@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import "../../core"
 import "../../services"
 import "../../components"
 import "./widgets"
 import "../assistant"
+import "../power"
 import "../notifications"
 import "../network"
 import "../network/popup"
@@ -172,10 +174,12 @@ PanelWindow {
                 WorkspacePills {
                     outputName: flareBar.modelData.name
                     primaryMonitorName: flareBar.primaryMonitorName
+                    visible: SettingsService.barWorkspaces
                 }
 
                 Loader {
                     active: true
+                    visible: SettingsService.barSystem
                     sourceComponent: SystemPill { }
                 }
             }
@@ -188,15 +192,17 @@ PanelWindow {
 
                 Loader {
                     active: true
+                    visible: SettingsService.barBattery
                     sourceComponent: compBatteryPill
                 }
 
                 NetworkPill {
                     id: networkPillSec
                     hostWindow: flareBar
+                    visible: SettingsService.barNetwork
                 }
 
-                PowerPill { }
+                PowerPill { visible: SettingsService.barPower }
             }
         }
 
@@ -212,6 +218,7 @@ PanelWindow {
                 anchors.left: parent.left
                 anchors.leftMargin: 15
                 anchors.verticalCenter: parent.verticalCenter
+                visible: SettingsService.barFocusedWindow
             }
 
             // ── RIGHT EDGE ──
@@ -223,11 +230,11 @@ PanelWindow {
                 spacing: flareBar.sectionSpacing
 
                 // ── RIGHT EDGE ──
-                KeyboardPill { }
-                NotificationPill { }
-                AssistantPill { }
-                ScreenshotPill { }
-                PowerPill { }
+                KeyboardPill { visible: SettingsService.barKeyboard }
+                NotificationPill { visible: SettingsService.barNotification }
+                AssistantPill { visible: SettingsService.barAssistant }
+                ScreenshotPill { visible: SettingsService.barScreenshot }
+                PowerPill { visible: SettingsService.barPower }
             }
 
             // ── LEFT of the Date ──
@@ -240,40 +247,32 @@ PanelWindow {
                 TrayWidget {
                     id: trayWidgetPri
                     hostWindow: flareBar
+                    visible: SettingsService.barTray
+                    iconSize: SettingsService.trayIconSize
                 }
 
                 WorkspacePills {
                     outputName: flareBar.modelData.name
                     primaryMonitorName: flareBar.primaryMonitorName
+                    visible: SettingsService.barWorkspaces
                 }
 
                 Item {
                     id: musicSlotPri
+                    visible: SettingsService.barMusic
                     width: musicPri.implicitWidth
                     height: musicPri.implicitHeight
-
-                    CavaBackdrop {
-                        anchors {
-                            top: parent.top
-                            bottom: parent.bottom
-                            right: parent.right
-                        }
-                        width: musicPri.implicitWidth - 28
-                        height: musicPri.implicitHeight
-                        radius: musicPri.capsuleHeight / 2
-                        shown: musicPri.player !== null
-                        animating: musicPri.playing
-                    }
 
                     MusicWidget {
                         id: musicPri
                         anchors.centerIn: parent
+                        // Fixed title width: the pill never grows/shrinks with
+                        // the track (in repose or while the marquee scrolls).
+                        availableTitleWidth: 96
                     }
                 }
 
-                UpdatePill { }
-
-                BatteryPill { }
+                BatteryPill { visible: SettingsService.barBattery }
             }
 
             // ── RIGHT of the Date ──
@@ -283,11 +282,12 @@ PanelWindow {
                 y: dateWidget.y + (dateWidget.height - height) / 2
                 spacing: flareBar.sectionSpacing
 
-                SystemPill { }
+                SystemPill { visible: SettingsService.barSystem }
 
                 NetworkPill {
                     id: networkPillPri
                     hostWindow: flareBar
+                    visible: SettingsService.barNetwork
                 }
             }
         }
@@ -303,20 +303,104 @@ PanelWindow {
         dateWidgetRef: dateWidget
     }
 
+    // Menú independiente de música, anclado a la píldora de música.
+    MusicMenu {
+        id: musicMenu
+        hostWindow: flareBar
+        widgetRef: musicPri
+    }
+
+    // Menú independiente de red, anclado a la píldora de red de cada monitor.
+    NetworkMenu {
+        id: networkMenu
+        hostWindow: flareBar
+        widgetRef: flareBar.isPrimary ? networkPillPri : networkPillSec
+    }
+
+    // Captura los clics fuera del panel de notificaciones o del asistente.
+    PopupOutsideCatcher {
+        screen: flareBar.modelData
+        active: NotificationService.panelOpen || AssistantService.panelOpen
+            || SessionService.panelOpen
+        onDismiss: PopupManager.closeActive()
+    }
+
+    // IPC del menú de música (solo en la pantalla principal).
     Loader {
         active: flareBar.isPrimary
         sourceComponent: Item {
+            IpcHandler {
+                target: "music_menu"
+
+                function toggle(): void { musicPri.togglePopup() }
+                function open(): void {
+                    if (!musicPri.isOpened)
+                        musicPri.togglePopup()
+                }
+                function close(): void { musicPri.isOpened = false }
+                function media(): void { musicMenu.tab = 0 }
+                function audio(): void { musicMenu.tab = 1 }
+                function nextPlayer(): void { MediaService.cycle(1) }
+                function previousPlayer(): void { MediaService.cycle(-1) }
+            }
+        }
+    }
+
+    Loader {
+        active: flareBar.isPrimary
+        sourceComponent: Item {
+            IpcHandler {
+                target: "network_menu"
+
+                function toggle(): void {
+                    if (networkPillPri.isOpened)
+                        networkPillPri.isOpened = false
+                    else
+                        networkPillPri.togglePopup()
+                }
+                function open(): void {
+                    if (!networkPillPri.isOpened)
+                        networkPillPri.togglePopup()
+                }
+                function close(): void {
+                    if (PopupManager.activeId.indexOf(PopupManager.networkId + ":") === 0)
+                        PopupManager.closeActive()
+                    else
+                        networkPillPri.isOpened = false
+                }
+                function wifi(): void {
+                    if (!networkPillPri.isOpened)
+                        networkPillPri.togglePopup()
+                    networkMenu.tab = 0
+                }
+                function bluetooth(): void {
+                    if (!networkPillPri.isOpened)
+                        networkPillPri.togglePopup()
+                    networkMenu.tab = 1
+                }
+                function vpn(): void {
+                    if (!networkPillPri.isOpened)
+                        networkPillPri.togglePopup()
+                    networkMenu.tab = 2
+                }
+                function refresh(): void {
+                    NetworkBackend.refresh()
+                    VpnBackend.refresh()
+                }
+            }
+
             TrayPopup {
                 hostWindow: flareBar
                 widgetRef: trayWidgetPri
             }
             NotificationPanel {
                 screen: flareBar.modelData
-                barPopupTopY: flareBar.barPopupTopY
             }
             AssistantPanel {
                 screen: flareBar.modelData
-                barPopupTopY: flareBar.barPopupTopY
+            }
+            PowerPanel {
+                screen: flareBar.modelData
             }
             NotificationPopups {
                 screen: flareBar.modelData

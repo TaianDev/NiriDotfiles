@@ -9,7 +9,7 @@ Row {
 
     property int value: 0
     property string iconPath: ""
-    property color activeColor: Theme.primary
+    property color activeColor: Theme.softPrimary
     property string suffix: ""
 
     onValueChanged: canvas.requestPaint()

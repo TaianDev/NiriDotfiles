@@ -13,6 +13,16 @@ QtObject {
     readonly property color surfaceHeader: "{{colors.surface_container_high.default.hex}}"
     readonly property color surfaceVariant: "{{colors.surface_variant.default.hex}}"
 
+    // ─── MATERIAL 3 TONAL SURFACES ───
+    readonly property color surfaceDim: "{{colors.surface_dim.default.hex}}"
+    readonly property color surfaceBright: "{{colors.surface_bright.default.hex}}"
+    readonly property color surfaceContainerLowest: "{{colors.surface_container_lowest.default.hex}}"
+    readonly property color surfaceContainerLow: "{{colors.surface_container_low.default.hex}}"
+    readonly property color surfaceContainer: "{{colors.surface_container.default.hex}}"
+    readonly property color surfaceContainerHigh: "{{colors.surface_container_high.default.hex}}"
+    readonly property color surfaceContainerHighest: "{{colors.surface_container_highest.default.hex}}"
+    readonly property color surfaceTint: "{{colors.surface_tint.default.hex}}"
+
     // ─── TEXT AND LEGIBILITY ───
     readonly property color onBackground: "{{colors.on_surface.default.hex}}"
     readonly property color onBackgroundMuted: "{{colors.on_surface_variant.default.hex}}"
@@ -46,6 +56,10 @@ QtObject {
     readonly property color errorContainer: "{{colors.error_container.default.hex}}"
     readonly property color onErrorContainer: "{{colors.on_error_container.default.hex}}"
 
-    // ─── SHADOW ───
+    // ─── SHADOW / INVERSE ───
     readonly property color shadow: "{{colors.shadow.default.hex}}"
+    readonly property color scrim: "{{colors.scrim.default.hex}}"
+    readonly property color inverseSurface: "{{colors.inverse_surface.default.hex}}"
+    readonly property color inverseOnSurface: "{{colors.inverse_on_surface.default.hex}}"
+    readonly property color inversePrimary: "{{colors.inverse_primary.default.hex}}"
 }

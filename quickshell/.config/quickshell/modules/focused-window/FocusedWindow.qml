@@ -57,7 +57,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             source: AppPaths.iconsDir + "fedora_2.svg"
             size: 16
-            tint: Theme.primary
+            tint: Theme.softPrimary
         }
 
         Column {
@@ -68,7 +68,7 @@ Item {
 
             AppText {
                 text: root.displayAppId
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: Theme.isLight ? Theme.inkSurfVar : Qt.rgba(1, 1, 1, 0.45)
                 font.pixelSize: 9
             }
 

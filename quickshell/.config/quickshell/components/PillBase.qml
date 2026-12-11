@@ -14,12 +14,10 @@ Item {
     implicitHeight: 28
     implicitWidth: contentItem.width + 24
 
-    readonly property color _hoverColor: Qt.rgba(
-        pillColor.r * 1.15,
-        pillColor.g * 1.15,
-        pillColor.b * 1.15,
-        pillColor.a
-    )
+    readonly property color _hoverColor: Theme.glassMode
+        ? Qt.rgba(pillColor.r * 1.15, pillColor.g * 1.15,
+                  pillColor.b * 1.15, pillColor.a)
+        : Theme.hoverOn(pillColor)
 
     readonly property color _darkColor: Qt.rgba(
         pillColor.r * 0.88,
@@ -32,9 +30,6 @@ Item {
         id: track
         anchors.fill: parent
         radius: height / 2
-        border.width: Theme.barPillBorderWidth
-        border.color: Theme.barPillBorderColor()
-
         color: root.hoverEffect && hoverMa.containsMouse
             ? root._hoverColor
             : root.pillColor
@@ -64,5 +59,16 @@ Item {
         height: childrenRect.height
         x: (parent.width - width) / 2
         y: (parent.height - height) / 2
+        z: 1
+    }
+
+    // Border stays above the pill background and the optional cava decoration.
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: "transparent"
+        border.width: Theme.barPillBorderWidth
+        border.color: Theme.barPillBorderColor()
+        z: 2
     }
 }

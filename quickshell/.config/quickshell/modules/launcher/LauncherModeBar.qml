@@ -16,7 +16,8 @@ Row {
         { label: "Apps", icon: "apps.svg" },
         { label: "Wallpapers", icon: "image.svg" },
         { label: "Web", icon: "globe.svg" },
-        { label: "Clipboard", icon: "clipboard-attachment.svg" }
+        { label: "Clipboard", icon: "clipboard-attachment.svg" },
+        { label: "Emoji", icon: "emoji.svg" }
     ]
 
     Repeater {
@@ -30,10 +31,14 @@ Row {
             width: chipRow.implicitWidth + 24
             radius: 16
             color: index === root.currentMode
-                ? Theme.secondaryContainer
-                : (chipMa.containsMouse ? Theme.alpha(Theme.inkSurf, 0.06) : "transparent")
-            border.width: 1
-            border.color: index === root.currentMode ? "transparent" : Theme.outlineVariant
+                ? Theme.surfaceActiveFillLauncher(Theme.glassAccentLauncher)
+                : (chipMa.containsMouse
+                    ? Theme.surfaceHoverLauncher(Theme.glassAccentLauncher)
+                    : Theme.surfaceControlFillLauncher(Theme.glassAccentLauncher))
+            border.width: Theme.surfaceBorderWidth
+            border.color: index === root.currentMode
+                ? Theme.surfaceActiveBorderLauncher(Theme.glassAccentLauncher)
+                : Theme.surfaceControlBorderLauncher(Theme.glassAccentLauncher)
             Behavior on color { ColorAnimation { duration: 120 } }
 
             RowLayout {

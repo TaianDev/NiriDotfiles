@@ -21,6 +21,21 @@ Item {
     property string user: Quickshell.env("USER") ?? ""
     property string avatarPath: ""
 
+    // ── Hardware / entorno ──
+    property string ramTotal: ""
+    property string cpuThreads: ""
+    property string niriVersion: ""
+    property string quickshellVersion: ""
+
+    readonly property string displays: {
+        const out = []
+        for (let i = 0; i < Quickshell.screens.length; i++) {
+            const s = Quickshell.screens[i]
+            out.push(s.name + " " + s.width + "\u00d7" + s.height)
+        }
+        return out.join("  \u00b7  ")
+    }
+
     // ── Dinámico ──
     property string osAge: ""
     property string uptime: ""
@@ -101,6 +116,30 @@ Item {
         stdout: StdioCollector { onStreamFinished: root.osAge = root.parseOsAge(this.text) }
         Component.onCompleted: running = true
     }
+    Process {
+        id: ramProc
+        command: ["bash", "-c", "awk '/MemTotal/ {printf \"%.1f GB\", $2/1048576}' /proc/meminfo"]
+        stdout: StdioCollector { onStreamFinished: root.ramTotal = this.text.trim() }
+        Component.onCompleted: running = true
+    }
+    Process {
+        id: threadsProc
+        command: ["nproc"]
+        stdout: StdioCollector { onStreamFinished: root.cpuThreads = this.text.trim() }
+        Component.onCompleted: running = true
+    }
+    Process {
+        id: niriVerProc
+        command: ["bash", "-c", "niri --version 2>/dev/null | head -1"]
+        stdout: StdioCollector { onStreamFinished: root.niriVersion = this.text.trim() }
+        Component.onCompleted: running = true
+    }
+    Process {
+        id: qsVerProc
+        command: ["bash", "-c", "quickshell --version 2>/dev/null | head -1 | cut -d' ' -f1-2"]
+        stdout: StdioCollector { onStreamFinished: root.quickshellVersion = this.text.trim() }
+        Component.onCompleted: running = true
+    }
 
     Process {
         id: uptimeReader
@@ -114,8 +153,19 @@ Item {
     }
 
     Timer {
-        interval: 60000; running: true; repeat: true; triggeredOnStart: true
+        interval: 60000
+        running: HubService.opened
+        repeat: true
+        triggeredOnStart: true
         onTriggered: root.refreshDynamic()
+    }
+
+    Connections {
+        target: HubService
+        function onOpenedChanged() {
+            if (HubService.opened)
+                root.refreshDynamic()
+        }
     }
 
     Component.onCompleted: root.refreshDynamic()

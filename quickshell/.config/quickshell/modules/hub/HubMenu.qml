@@ -14,6 +14,9 @@ MorphMenu {
     property var defaultAnchor: null
     property var anchorItem: null
     property bool isOpened: false
+    // Bitmask of sections already instantiated. Home (0) is always loaded;
+    // the rest are created on first access and kept for their local state.
+    property int loadedSections: 1
 
     open: hub.isOpened
     screen: hub.hostWindow ? hub.hostWindow.screen : null
@@ -23,8 +26,14 @@ MorphMenu {
 
     readonly property int section: HubService.section
 
-    expandedWidth: hub.section === 0 ? 1020 : (hub.section === 1 ? 640 : 900)
-    expandedHeight: hub.section === 0 ? 470 : (hub.section === 1 ? (dateSection.contentHeight + 74) : 560)
+    onSectionChanged: if (section >= 0) hub.loadedSections |= (1 << section)
+
+    expandedWidth: hub.section === 0 ? 720
+        : hub.section === 1 ? 640
+        : hub.section === 2 ? 900 : 860
+    expandedHeight: hub.section === 0 ? 380
+        : hub.section === 1 ? (dateLoader.item ? dateLoader.item.contentHeight + 74 : 494)
+        : hub.section === 2 ? 460 : 480
     onRequestClose: HubService.close()
 
     // El hub siempre nace y queda centrado en la barra principal.
@@ -39,8 +48,8 @@ MorphMenu {
 
     // Ruteo de teclado del Timer (sub-pestaña de Date) hacia su TimerTab.
     function handleDateTabKey(event) {
-        if (hub.section === 1)
-            dateSection.handleKey(event)
+        if (hub.section === 1 && dateLoader.item)
+            dateLoader.item.handleKey(event)
     }
 
     Connections {
@@ -77,21 +86,84 @@ MorphMenu {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                HomeSection {
+                Item {
+                    id: homeWrap
                     anchors.fill: parent
-                    visible: hub.section === 0
+                    visible: hub.isOpened && (hub.section === 0 || homeWrap.opacity > 0.01)
+                    enabled: hub.section === 0
+                    opacity: hub.section === 0 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
+                    }
+
+                    HomeSection {
+                        anchors.fill: parent
+                        visible: homeWrap.visible
+                    }
                 }
 
-                DateSection {
-                    id: dateSection
+                Item {
+                    id: dateWrap
                     anchors.fill: parent
-                    visible: hub.section === 1
-                    widgetRef: hub.dateWidgetRef
+                    visible: hub.isOpened && (hub.section === 1 || dateWrap.opacity > 0.01)
+                    enabled: hub.section === 1
+                    opacity: hub.section === 1 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
+                    }
+
+                    Loader {
+                        id: dateLoader
+                        anchors.fill: parent
+                        active: (hub.loadedSections & 2) !== 0
+                        sourceComponent: DateSection {
+                            anchors.fill: parent
+                            visible: dateWrap.visible
+                            widgetRef: hub.dateWidgetRef
+                        }
+                    }
                 }
 
-                TaskSection {
+                Item {
+                    id: taskWrap
                     anchors.fill: parent
-                    visible: hub.section === 2
+                    visible: hub.isOpened && (hub.section === 2 || taskWrap.opacity > 0.01)
+                    enabled: hub.section === 2
+                    opacity: hub.section === 2 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
+                    }
+
+                    Loader {
+                        id: taskLoader
+                        anchors.fill: parent
+                        active: (hub.loadedSections & 4) !== 0
+                        sourceComponent: TaskSection {
+                            anchors.fill: parent
+                            visible: taskWrap.visible
+                        }
+                    }
+                }
+
+                Item {
+                    id: settingsWrap
+                    anchors.fill: parent
+                    visible: hub.isOpened && (hub.section === 3 || settingsWrap.opacity > 0.01)
+                    enabled: hub.section === 3
+                    opacity: hub.section === 3 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
+                    }
+
+                    Loader {
+                        id: settingsLoader
+                        anchors.fill: parent
+                        active: (hub.loadedSections & 8) !== 0
+                        sourceComponent: SettingsSection {
+                            anchors.fill: parent
+                            visible: settingsWrap.visible
+                        }
+                    }
                 }
             }
         }

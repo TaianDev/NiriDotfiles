@@ -59,7 +59,11 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 12
-                    color: Theme.alpha(Theme.inkSurf, 0.04)
+                    color: Theme.surfaceFillPanel(Theme.glassAccentCalendar)
+                    border.width: Theme.containerBorderWidth
+                    border.color: Theme.surfaceContainerBorderPanel(Theme.glassAccentCalendar)
+
+                    SurfaceHighlight { cornerRadius: parent.radius }
                 }
 
                 ColumnLayout {
@@ -82,6 +86,18 @@ Item {
                         bgDark: Theme.surface
                     }
                 }
+
+                SvgIcon {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: 5
+                    anchors.rightMargin: 8
+                    source: AppPaths.iconsDir + "pin.svg"
+                    size: 20
+                    tint: Theme.glassAccentCalendar
+                    opacity: 0.72
+                    z: 3
+                }
             }
 
             // Weather
@@ -92,7 +108,11 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 12
-                    color: Theme.alpha(Theme.inkSurf, 0.04)
+                    color: Theme.surfaceFillPanel(Theme.glassAccentWeather)
+                    border.width: Theme.containerBorderWidth
+                    border.color: Theme.surfaceContainerBorderPanel(Theme.glassAccentWeather)
+
+                    SurfaceHighlight { cornerRadius: parent.radius }
                 }
 
                 ColumnLayout {
@@ -114,6 +134,18 @@ Item {
                         accent: Theme.primary
                     }
                 }
+
+                SvgIcon {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: 5
+                    anchors.rightMargin: 8
+                    source: AppPaths.iconsDir + "pin.svg"
+                    size: 20
+                    tint: Theme.glassAccentWeather
+                    opacity: 0.72
+                    z: 3
+                }
             }
         }
 
@@ -133,7 +165,11 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 12
-                    color: Theme.alpha(Theme.inkSurf, 0.04)
+                    color: Theme.surfaceFillPanel(Theme.glassAccentStopwatch)
+                    border.width: Theme.containerBorderWidth
+                    border.color: Theme.surfaceContainerBorderPanel(Theme.glassAccentStopwatch)
+
+                    SurfaceHighlight { cornerRadius: parent.radius }
                 }
 
                 ColumnLayout {
@@ -155,6 +191,18 @@ Item {
                         widgetRef: root.widgetRef
                     }
                 }
+
+                SvgIcon {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: 5
+                    anchors.rightMargin: 8
+                    source: AppPaths.iconsDir + "pin.svg"
+                    size: 20
+                    tint: Theme.glassAccentStopwatch
+                    opacity: 0.72
+                    z: 3
+                }
             }
 
             // Timer
@@ -166,7 +214,11 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 12
-                    color: Theme.alpha(Theme.inkSurf, 0.04)
+                    color: Theme.surfaceFillPanel(Theme.glassAccentTimer)
+                    border.width: Theme.containerBorderWidth
+                    border.color: Theme.surfaceContainerBorderPanel(Theme.glassAccentTimer)
+
+                    SurfaceHighlight { cornerRadius: parent.radius }
                 }
 
                 ColumnLayout {
@@ -189,6 +241,18 @@ Item {
                         bgLighter: Theme.surfaceVariant
                         widgetRef: root.widgetRef
                     }
+                }
+
+                SvgIcon {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: 5
+                    anchors.rightMargin: 8
+                    source: AppPaths.iconsDir + "pin.svg"
+                    size: 20
+                    tint: Theme.glassAccentTimer
+                    opacity: 0.72
+                    z: 3
                 }
             }
         }

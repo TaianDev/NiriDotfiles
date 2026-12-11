@@ -9,7 +9,7 @@ Rectangle {
     width: 154
     height: 72
     radius: 16
-    color: Theme.alpha(Theme.surfaceVariant, 0.85)
+    color: Theme.glassMode ? Theme.surfaceOverlay(Theme.surfaceVariant, 0.85) : Theme.surfaceContainerHigh
 
     property string title: ""
     property string subtitle: ""
@@ -45,7 +45,7 @@ Rectangle {
         width: 36
         height: 20
         radius: 10
-        color: root.isToggled ? Theme.primary : Theme.alpha(Theme.outline, 0.35)
+        color: root.isToggled ? Theme.primary : (Theme.glassMode ? Theme.surfaceOverlay(Theme.outline, 0.35) : Theme.surfaceContainer)
         Behavior on color { ColorAnimation { duration: 150 } }
 
         Rectangle {

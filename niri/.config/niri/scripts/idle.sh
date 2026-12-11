@@ -9,20 +9,66 @@ fi
 
 LOCK_CMD="$HOME/.config/quickshell/scripts/session-lock.sh"
 
-# NOTE: deliberately no `-w` (wait for command to finish). `-w` makes swayidle
-# block until the command exits; since session-lock.sh runs the lockscreen in
-# the foreground (`exec quickshell`), that freezes swayidle's event loop for the
-# whole lock. Idle/logind events then queue up and get replayed right after
-# unlocking (re-lock, `power-off-monitors` and `systemctl suspend` out of time).
-# It also deadlocks `systemctl suspend` against swayidle's own logind
-# "sleep delay" inhibitor.
-#
-# Without `-w`, swayidle forks the commands and keeps processing events:
-# `power-off-monitors` still fires 60 s after the lock, and `before-sleep`
-# launches the locker detached with `setsid -f` so it does not hold the
-# inhibitor.
-exec swayidle -w \
-  timeout 480 "setsid -f $LOCK_CMD" \
-  timeout 900 "systemctl suspend" \
-  before-sleep "setsid -f $LOCK_CMD" \
-  lock "setsid -f $LOCK_CMD"
+# Defaults (overridden by the Settings panel through idle.conf):
+#   IDLE_SCREEN_OFF  seconds before DPMS off (0 = never)
+#   IDLE_LOCK        seconds before locking  (0 = never)
+#   IDLE_SUSPEND     seconds before suspend  (0 = never)
+#   IDLE_LOCK_ON_SUSPEND  1 = lock before sleep
+IDLE_SCREEN_OFF=0
+IDLE_LOCK=480
+IDLE_SUSPEND=900
+IDLE_LOCK_ON_SUSPEND=1
+
+CONF="$HOME/.config/quickshell/idle.conf"
+if [ -f "$CONF" ]; then
+  # shellcheck disable=SC1090
+  . "$CONF"
+fi
+
+# Caffeine overrides the idle settings for the selected mode.
+CAFFEINE_CONF="$HOME/.config/quickshell/caffeine.conf"
+CAFFEINE_MODE=off
+if [ -f "$CAFFEINE_CONF" ]; then
+  # shellcheck disable=SC1090
+  . "$CAFFEINE_CONF"
+fi
+
+case "${CAFFEINE_MODE:-off}" in
+  full)
+    # No idle lock, no suspend, no screen off.
+    IDLE_SCREEN_OFF=0
+    IDLE_LOCK=0
+    IDLE_SUSPEND=0
+    IDLE_LOCK_ON_SUSPEND=0
+    ;;
+  lock)
+    # Lock is allowed; suspend and screen off are disabled.
+    IDLE_SCREEN_OFF=0
+    IDLE_SUSPEND=0
+    ;;
+esac
+
+# In full caffeine there is no reason to keep swayidle running.
+if [ "${CAFFEINE_MODE:-off}" = "full" ]; then
+  exit 0
+fi
+
+ARGS=()
+if [ "${IDLE_SCREEN_OFF:-0}" -gt 0 ] 2>/dev/null; then
+  ARGS+=(timeout "$IDLE_SCREEN_OFF" "niri msg action power-off-monitors")
+  ARGS+=(resume "niri msg action power-on-monitors")
+fi
+if [ "${IDLE_LOCK:-0}" -gt 0 ] 2>/dev/null; then
+  ARGS+=(timeout "$IDLE_LOCK" "setsid -f $LOCK_CMD")
+fi
+if [ "${IDLE_SUSPEND:-0}" -gt 0 ] 2>/dev/null; then
+  ARGS+=(timeout "$IDLE_SUSPEND" "systemctl suspend")
+fi
+if [ "${IDLE_LOCK_ON_SUSPEND:-0}" = "1" ]; then
+  ARGS+=(before-sleep "setsid -f $LOCK_CMD")
+fi
+ARGS+=(lock "setsid -f $LOCK_CMD")
+
+# NOTE: deliberately no per-command `-w` waiting semantics that block the event
+# loop: every command either returns immediately or is detached with setsid.
+exec swayidle -w "${ARGS[@]}"

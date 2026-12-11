@@ -33,11 +33,13 @@ button {
 }
 
 button:focus {
+    color: @wl-button-active-fg;
     background-color: alpha(@wl-button-active, 0.7); /* Replaces @wb-act-bg */
     background-size: 50%;
 }
 
 button:hover {
+    color: @wl-button-active-fg;
     background-color: alpha(@wl-button-active, 0.7); /* Replaces @wb-hvr-bg */
     background-size: 55%;
     

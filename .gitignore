@@ -14,14 +14,20 @@ quickshell/.config/quickshell/alarms.json
 quickshell/.config/quickshell/notes.json
 quickshell/.config/quickshell/launcher_usage.json
 quickshell/.config/quickshell/wallpaper.json
+quickshell/.config/quickshell/settings.json
+quickshell/.config/quickshell/idle.conf
+quickshell/.config/quickshell/caffeine.conf
 quickshell/.config/quickshell/session
 *.log
+zsh/.zcompdump
+zsh/.zcompdump-*
 
 # --- Local notes / prompts ---
 quickshell/.config/quickshell/prompt
 
 # --- Screenshots ---
 wallpapers/Pictures/Screenshots/
+wallpapers/Pictures/*.png
 
 # --- Installer output ---
 failed-packages.txt

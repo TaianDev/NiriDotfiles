@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../core"
+import "../../services"
 import "../../components"
 
 Item {
@@ -41,7 +42,7 @@ Item {
             root.selectedDay = root.daysInMonth()
         let temp = []
         let firstDay = new Date(dYear, dMonth, 1).getDay()
-        firstDay = firstDay === 0 ? 6 : firstDay - 1
+        firstDay = SettingsService.firstDayOfWeek === 7 ? firstDay : (firstDay === 0 ? 6 : firstDay - 1)
         let daysInMonth = new Date(dYear, dMonth + 1, 0).getDate()
         let daysPrev = new Date(dYear, dMonth, 0).getDate()
 
@@ -53,6 +54,11 @@ Item {
     }
 
     Component.onCompleted: updateCal()
+
+    Connections {
+        target: SettingsService
+        function onFirstDayOfWeekChanged() { root.updateCal() }
+    }
 
     property var monthNames: [
         "January", "February", "March", "April", "May", "June",
@@ -120,7 +126,7 @@ Item {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
                 radius: 7
-                color: prevArea.containsMouse ? Theme.alpha(Theme.inkSurf, 0.1) : "transparent"
+                color: prevArea.containsMouse ? Theme.hoverLayer() : "transparent"
                 AppText {
                     anchors.centerIn: parent
                     text: "‹"
@@ -154,9 +160,9 @@ Item {
 
                 background: Rectangle {
                     radius: 6
-                    color: monthCombo.hovered ? Theme.alpha(Theme.inkSurf, 0.1) : "transparent"
-                    border.color: Theme.alpha(Theme.inkSurf, 0.1)
-                    border.width: 1
+                    color: monthCombo.hovered ? Theme.dropdownHover(Theme.glassAccentCalendar) : "transparent"
+                    border.color: Theme.dropdownBorder(Theme.glassAccentCalendar)
+                    border.width: Theme.dropdownBorderWidth
                 }
                 contentItem: AppText {
                     text: monthCombo.displayText
@@ -194,7 +200,7 @@ Item {
                     background: Rectangle {
                         radius: 7
                         color: monthItem.selectedItem ? Theme.primaryContainer
-                             : monthItem.highlighted ? Theme.alpha(Theme.primary, 0.14)
+                             : monthItem.highlighted ? Theme.dropdownActiveFill(Theme.glassAccentCalendar)
                              : "transparent"
                     }
                 }
@@ -207,9 +213,9 @@ Item {
 
                     background: Rectangle {
                         radius: 10
-                        color: Theme.surfaceVariant
-                        border.width: 1
-                        border.color: Theme.outlineVariant
+                        color: Theme.dropdownFill(Theme.glassAccentCalendar)
+                        border.width: Theme.dropdownBorderWidth
+                        border.color: Theme.dropdownBorder(Theme.glassAccentCalendar)
                     }
                     contentItem: ListView {
                         clip: true
@@ -246,9 +252,9 @@ Item {
 
                 background: Rectangle {
                     radius: 6
-                    color: yearCombo.hovered ? Theme.alpha(Theme.inkSurf, 0.1) : "transparent"
-                    border.color: Theme.alpha(Theme.inkSurf, 0.1)
-                    border.width: 1
+                    color: yearCombo.hovered ? Theme.dropdownHover(Theme.glassAccentCalendar) : "transparent"
+                    border.color: Theme.dropdownBorder(Theme.glassAccentCalendar)
+                    border.width: Theme.dropdownBorderWidth
                 }
                 contentItem: AppText {
                     text: yearCombo.displayText
@@ -286,7 +292,7 @@ Item {
                     background: Rectangle {
                         radius: 7
                         color: yearItem.selectedItem ? Theme.primaryContainer
-                             : yearItem.highlighted ? Theme.alpha(Theme.primary, 0.14)
+                             : yearItem.highlighted ? Theme.dropdownActiveFill(Theme.glassAccentCalendar)
                              : "transparent"
                     }
                 }
@@ -299,9 +305,9 @@ Item {
 
                     background: Rectangle {
                         radius: 10
-                        color: Theme.surfaceVariant
-                        border.width: 1
-                        border.color: Theme.outlineVariant
+                        color: Theme.dropdownFill(Theme.glassAccentCalendar)
+                        border.width: Theme.dropdownBorderWidth
+                        border.color: Theme.dropdownBorder(Theme.glassAccentCalendar)
                     }
                     contentItem: ListView {
                         clip: true
@@ -325,7 +331,7 @@ Item {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
                 radius: 7
-                color: nextArea.containsMouse ? Theme.alpha(Theme.inkSurf, 0.1) : "transparent"
+                color: nextArea.containsMouse ? Theme.hoverLayer() : "transparent"
                 AppText {
                     anchors.centerIn: parent
                     text: "›"
@@ -346,7 +352,7 @@ Item {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
                 radius: 7
-                color: todayArea.containsMouse ? Theme.alpha(Theme.inkSurf, 0.1) : "transparent"
+                color: todayArea.containsMouse ? Theme.hoverLayer() : "transparent"
                 SvgIcon {
                     anchors.centerIn: parent
                     source: root.iconsPath + "refresh.svg"
@@ -369,7 +375,9 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 16
             Repeater {
-                model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+                model: SettingsService.firstDayOfWeek === 7
+                    ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+                    : ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
                 AppText {
                     Layout.fillWidth: true
                     text: modelData
@@ -404,7 +412,7 @@ Item {
 
                     color: isTodayCell ? root.accentGreen
                          : isSelected ? Theme.primaryContainer
-                         : cellHovered ? Theme.alpha(Theme.inkSurf, 0.08)
+                         : cellHovered ? Theme.hoverLayer()
                          : "transparent"
                     Behavior on color { ColorAnimation { duration: 100 } }
 

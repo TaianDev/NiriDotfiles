@@ -216,13 +216,22 @@ Item {
                 model: root.columns
 
                 Rectangle {
+                    id: columnCard
                     required property var modelData
+                    required property int index
+
+                    readonly property color columnAccent: index === 0
+                        ? Theme.glassAccentTaskTodo
+                        : index === 1 ? Theme.glassAccentTaskOngoing : Theme.glassAccentTaskDone
+
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: 12
-                    color: Theme.alpha(Theme.surfaceVariant, 0.35)
-                    border.width: 1
-                    border.color: Theme.alpha(Theme.outlineVariant, 0.5)
+                    color: Theme.surfaceFillTask(columnCard.columnAccent)
+                    border.width: Theme.containerBorderWidth
+                    border.color: Theme.surfaceContainerBorderTask(columnCard.columnAccent)
+
+                    SurfaceHighlight { cornerRadius: parent.radius }
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -232,6 +241,14 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
+
+                            SvgIcon {
+                                source: AppPaths.iconsDir + "pin.svg"
+                                size: 18
+                                tint: columnCard.columnAccent
+                                opacity: 0.72
+                                Layout.alignment: Qt.AlignVCenter
+                            }
 
                             AppText {
                                 text: modelData.name
@@ -244,12 +261,12 @@ Item {
                                 Layout.preferredWidth: 20
                                 Layout.preferredHeight: 18
                                 radius: 9
-                                color: Theme.alpha(Theme.primary, 0.18)
+                                color: Theme.surfaceActiveFillTask(columnCard.columnAccent)
 
                                 AppText {
                                     anchors.centerIn: parent
                                     text: root.countFor(modelData.key)
-                                    color: Theme.inkPrimCont
+                                    color: Theme.inkSurf
                                     font.pixelSize: 11
                                     font.bold: true
                                 }
@@ -261,7 +278,7 @@ Item {
                                 Layout.preferredWidth: 24
                                 Layout.preferredHeight: 24
                                 radius: 12
-                                color: addArea.containsMouse ? Theme.alpha(Theme.primary, 0.28) : "transparent"
+                                color: addArea.containsMouse ? Theme.hoverLayer() : "transparent"
                                 Behavior on color { ColorAnimation { duration: 100 } }
 
                                 AppText {
@@ -293,15 +310,17 @@ Item {
                                 spacing: 8
                                 clip: true
                                 model: root.notesFor(modelData.key)
+                                property color columnAccent: columnCard.columnAccent
 
                                 delegate: Rectangle {
                                     required property var modelData
                                     width: colList.width
                                     radius: 10
-                                    color: cardArea.containsMouse
-                                        ? Theme.alpha(Theme.primary, 0.12)
-                                        : Theme.alpha(Theme.inkSurf, 0.06)
-                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    color: Theme.surfaceFillTaskCard(colList.columnAccent)
+                                    border.width: Theme.containerBorderWidth
+                                    border.color: Theme.surfaceBorderTaskCard(colList.columnAccent)
+
+                                    SurfaceHighlight { cornerRadius: parent.radius }
 
                                     property bool expanded: true
 
@@ -312,6 +331,15 @@ Item {
                                         : 72
                                     Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                                     clip: true
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: parent.radius
+                                        color: cardArea.containsMouse
+                                            ? Theme.hoverLayer()
+                                            : "transparent"
+                                        Behavior on color { ColorAnimation { duration: 120 } }
+                                    }
 
                                     MouseArea {
                                         id: cardArea
@@ -418,7 +446,7 @@ Item {
                                                 Layout.preferredHeight: 22
                                                 Layout.alignment: Qt.AlignVCenter
                                                 radius: 11
-                                                color: editArea.containsMouse ? Theme.alpha(Theme.primary, 0.22) : "transparent"
+                                                color: editArea.containsMouse ? Theme.hoverLayer() : "transparent"
                                                 Behavior on color { ColorAnimation { duration: 100 } }
 
                                                 SvgIcon {
@@ -442,7 +470,7 @@ Item {
                                                 Layout.preferredHeight: 22
                                                 Layout.alignment: Qt.AlignVCenter
                                                 radius: 11
-                                                color: leftArea.containsMouse ? Theme.alpha(Theme.primary, 0.22) : "transparent"
+                                                color: leftArea.containsMouse ? Theme.hoverLayer() : "transparent"
                                                 opacity: root.canMoveLeft(modelData.status) ? 1 : 0.25
                                                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -469,7 +497,7 @@ Item {
                                                 Layout.preferredHeight: 22
                                                 Layout.alignment: Qt.AlignVCenter
                                                 radius: 11
-                                                color: rightArea.containsMouse ? Theme.alpha(Theme.primary, 0.22) : "transparent"
+                                                color: rightArea.containsMouse ? Theme.hoverLayer() : "transparent"
                                                 opacity: root.canMoveRight(modelData.status) ? 1 : 0.25
                                                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -496,7 +524,7 @@ Item {
                                                 Layout.preferredHeight: 22
                                                 Layout.alignment: Qt.AlignVCenter
                                                 radius: 11
-                                                color: delArea.containsMouse ? Theme.alpha(Theme.err, 0.22) : "transparent"
+                                                color: delArea.containsMouse ? Theme.hoverLayer() : "transparent"
                                                 Behavior on color { ColorAnimation { duration: 100 } }
 
                                                 SvgIcon {
@@ -588,7 +616,7 @@ Item {
                     Layout.preferredWidth: 24
                     Layout.preferredHeight: 24
                     radius: 12
-                    color: closeArea.containsMouse ? Theme.alpha(Theme.inkSurf, 0.15) : "transparent"
+                    color: closeArea.containsMouse ? Theme.pressedLayer() : "transparent"
                     Behavior on color { ColorAnimation { duration: 100 } }
 
                     AppText {
@@ -642,8 +670,8 @@ Item {
 
                         background: Rectangle {
                             radius: 10
-                            color: Theme.alpha(Theme.inkSurf, 0.08)
-                            border.width: 1
+                            color: Theme.surfaceControlFillFor(Theme.glassAccentTasks)
+                            border.width: Theme.surfaceBorderWidth
                             border.color: Theme.alpha(Theme.primary,
                                 titleField.activeFocus ? 0.8 : 0.25)
                             Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -654,9 +682,9 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 10
-                        color: Theme.alpha(Theme.inkSurf, 0.08)
-                        border.width: 1
-                        border.color: bodyArea.activeFocus ? Theme.alpha(Theme.primary, 0.6) : Theme.alpha(Theme.outlineVariant, 0.5)
+                        color: Theme.surfaceControlFillFor(Theme.glassAccentTasks)
+                        border.width: Theme.surfaceBorderWidth
+                        border.color: bodyArea.activeFocus ? Theme.alpha(Theme.primary, 0.6) : Theme.surfaceBorderFor(Theme.glassAccentTasks)
                         Behavior on border.color { ColorAnimation { duration: 120 } }
 
                         ScrollView {
@@ -690,9 +718,11 @@ Item {
                     Layout.preferredWidth: 230
                     Layout.fillHeight: true
                     radius: 10
-                    color: Theme.alpha(Theme.inkSurf, 0.06)
-                    border.width: 1
-                    border.color: Theme.alpha(Theme.outlineVariant, 0.35)
+                    color: Theme.surfaceFillFor(Theme.glassAccentTasks)
+                    border.width: Theme.containerBorderWidth
+                    border.color: Theme.surfaceContainerBorderTask(Theme.glassAccentTasks)
+
+                    SurfaceHighlight { cornerRadius: parent.radius }
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -721,7 +751,7 @@ Item {
                                     radius: 10
                                     color: root.eImportance === modelData
                                         ? root.impColor(modelData)
-                                        : Theme.alpha(Theme.inkSurf, 0.08)
+                                        : Theme.hoverLayer()
                                     Behavior on color { ColorAnimation { duration: 100 } }
 
                                     AppText {
@@ -746,7 +776,7 @@ Item {
                                 height: 20
                                 radius: 10
                                 color: root.eImportance === "none"
-                                    ? Theme.alpha(Theme.inkSurf, 0.18)
+                                    ? Theme.hoverLayer()
                                     : "transparent"
                                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -789,7 +819,7 @@ Item {
                                     radius: 10
                                     color: root.eDifficulty === modelData
                                         ? root.diffColor(modelData)
-                                        : Theme.alpha(Theme.inkSurf, 0.08)
+                                        : Theme.hoverLayer()
                                     Behavior on color { ColorAnimation { duration: 100 } }
 
                                     AppText {
@@ -814,7 +844,7 @@ Item {
                                 height: 20
                                 radius: 10
                                 color: root.eDifficulty === "none"
-                                    ? Theme.alpha(Theme.inkSurf, 0.18)
+                                    ? Theme.hoverLayer()
                                     : "transparent"
                                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -950,8 +980,8 @@ Item {
 
                                 background: Rectangle {
                                     radius: 15
-                                    color: Theme.alpha(Theme.inkSurf, 0.08)
-                                    border.width: 1
+                                    color: Theme.hoverLayer()
+                                    border.width: Theme.surfaceBorderWidth
                                     border.color: Theme.alpha(Theme.primary,
                                         tagField.activeFocus ? 0.8 : 0.25)
                                     Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -1110,7 +1140,7 @@ Item {
                     width: 110
                     height: 38
                     radius: 19
-                    color: cancelArea.containsMouse ? Theme.alpha(Theme.inkSurf, 0.15) : Theme.alpha(Theme.inkSurf, 0.08)
+                    color: cancelArea.containsMouse ? Theme.pressedLayer() : Theme.hoverLayer()
                     Behavior on color { ColorAnimation { duration: 120 } }
 
                     AppText {

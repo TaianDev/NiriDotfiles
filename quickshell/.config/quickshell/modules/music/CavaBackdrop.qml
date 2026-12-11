@@ -2,6 +2,7 @@ import QtQuick
 import Qt5Compat.GraphicalEffects
 import Quickshell.Io
 import "../../core"
+import "../../services"
 
 Item {
     id: root
@@ -9,12 +10,62 @@ Item {
     property bool  shown: true
     property bool  animating: true
     property real  radius: 14
-    property int   barCount: 8
+    property int   barCount: SettingsService.cavaBars
     property var   barHeights: []
 
-    readonly property string configPath: {
-        const url = Qt.resolvedUrl("../../assets/cava_bar.conf")
-        return url.toString().replace(/^file:\/\//, "")
+    // Generated from Settings so the tracked assets/cava_bar.conf is left alone.
+    readonly property string configPath: AppPaths.homeDir + "/.local/state/quickshell/cava_bar.conf"
+
+    readonly property string configText:
+        "[general]\n" +
+        "framerate = 60\n" +
+        "bars = " + root.barCount + "\n" +
+        "sensitivity = " + SettingsService.cavaSensitivity + "\n" +
+        "\n[input]\n" +
+        "method = pulse\n" +
+        "source = auto\n" +
+        "\n[output]\n" +
+        "method = raw\n" +
+        "raw_target = /dev/stdout\n" +
+        "data_format = ascii\n" +
+        "ascii_max_range = 7\n"
+
+    Process {
+        id: confWriter
+        command: ["bash", "-c", "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$3\"",
+                  "cava-conf",
+                  AppPaths.homeDir + "/.local/state/quickshell",
+                  root.configText,
+                  root.configPath]
+    }
+
+    function writeConfig() {
+        if (root.configPath === "" || AppPaths.homeDir === "")
+            return
+        confWriter.running = false
+        confWriter.running = true
+    }
+
+    function restartCava() {
+        root.writeConfig()
+        if (cavaProc.running)
+            cavaProc.running = false
+        restartTimer.restart()
+    }
+
+    onBarCountChanged: {
+        root.barHeights = root.idleBars()
+        root.restartCava()
+    }
+
+    Connections {
+        target: SettingsService
+        function onCavaSensitivityChanged() { root.restartCava() }
+    }
+
+    Connections {
+        target: AppPaths
+        function onHomeDirChanged() { root.restartCava() }
     }
 
     opacity: root.shown ? 1 : 0
@@ -80,6 +131,7 @@ Item {
     }
 
     Component.onCompleted: {
+        root.writeConfig()
         root.barHeights = root.idleBars()
     }
 
@@ -101,7 +153,7 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
-            spacing: 2
+            spacing: 1
             opacity: root.animating ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
@@ -120,7 +172,7 @@ Item {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(2, parent.width * 0.72)
+                        width: Math.max(1, parent.width * 0.6)
                         height: parent.height * parent.level
                         radius: width / 2
                         visible: parent.level > 0.01

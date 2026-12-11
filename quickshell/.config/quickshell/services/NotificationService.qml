@@ -20,8 +20,8 @@ Item {
     property int popupVersion: 0
     property var timestamps: ({})
     property var popups: []
-    property int maxPopups: 5
-    property int defaultPopupMs: 7000
+    property int maxPopups: SettingsService.maxPopups
+    property int defaultPopupMs: SettingsService.popupDuration
 
     readonly property var notifications: notifServer.trackedNotifications
     readonly property int count: notifications?.values?.length ?? 0
@@ -65,7 +65,10 @@ Item {
 
     function openPanel() {
         PopupManager.openExclusive(PopupManager.notificationsId)
-        Qt.callLater(() => { root.panelOpen = true; root.unreadCount = 0 })
+        root.panelOpen = true
+        root.unreadCount = 0
+        // Los toasts pendientes ya están en la lista del panel.
+        root.applyPopups([])
     }
 
     function closePanel() { root.panelOpen = false }
@@ -131,7 +134,7 @@ Item {
     }
 
     function pushPopupNow(notif) {
-        if (!notif) return
+        if (!notif || SettingsService.doNotDisturb || root.panelOpen) return
         const idx = root.popups.findIndex(n => n.id === notif.id)
         if (idx >= 0) root.popups.splice(idx, 1)
         root.popups.unshift(notif)
@@ -146,7 +149,7 @@ Item {
     }
 
     function pushPopup(notif) {
-        if (!notif) return
+        if (!notif || SettingsService.doNotDisturb || root.panelOpen) return
         const filtered = root.popups.filter(n => n.id !== notif.id)
         applyPopups([notif].concat(filtered).slice(0, root.maxPopups))
     }

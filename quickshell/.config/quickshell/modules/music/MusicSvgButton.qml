@@ -47,7 +47,7 @@ Item {
         radius: width / 2
         color: btn.isFab
             ? Theme.primaryContainer
-            : (ma.containsMouse && btn.btnEnabled ? Theme.alpha(Theme.outlineVariant, 0.3) : "transparent")
+            : (ma.containsMouse && btn.btnEnabled ? Theme.surfaceOverlay(Theme.outlineVariant, 0.3) : "transparent")
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 

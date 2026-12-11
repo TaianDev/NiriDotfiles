@@ -51,12 +51,12 @@ PillBase {
         SvgIcon {
             source: root.iconsPath + root.iconFile
             size: 14
-            tint: Theme.inkPrimCont
+            tint: Theme.softOnPrimary
         }
 
         AppText {
             text: root.capacity.toString()
-            color: Theme.inkPrimCont
+            color: Theme.softOnPrimary
             font.pixelSize: 12
             font.bold: true
         }

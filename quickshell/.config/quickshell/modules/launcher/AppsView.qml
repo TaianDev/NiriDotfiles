@@ -56,7 +56,7 @@ Item {
         }
 
         out.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
-        root.results = out
+        root.results = q === "" ? out : out.slice(0, SettingsService.launcherMaxResults)
         root.currentIndex = out.length > 0 ? 0 : -1
         list.positionViewAtBeginning()
     }
@@ -87,7 +87,7 @@ Item {
 
         if (inTerminal || entry.runInTerminal) {
             Quickshell.execDetached({
-                command: ["kitty", "-e"].concat(cmd),
+                command: [SettingsService.terminal, "-e"].concat(cmd),
                 workingDirectory: entry.workingDirectory ?? ""
             })
         } else {
@@ -142,18 +142,51 @@ Item {
         spacing: 4
         model: root.results
         interactive: false
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+        ScrollBar.vertical: ScrollBar {
+            id: listScroll
+            policy: ScrollBar.AsNeeded
+            width: 12
+            padding: 4
+
+            // Slim position line (Material primary, brighter while dragging).
+            contentItem: Rectangle {
+                implicitWidth: 4
+                radius: 2
+                color: Theme.alpha(Theme.primary, listScroll.pressed ? 0.85 : 0.5)
+            }
+
+            background: Item { }
+        }
+
+        // Mouse-wheel / touchpad scrolling (interactive is false for the
+        // keyboard-driven list, so scroll the content explicitly).
+        function scrollBy(pixels) {
+            const maxY = Math.max(0, contentHeight - height)
+            contentY = Math.max(0, Math.min(maxY, contentY + pixels))
+        }
+
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => {
+                const dy = event.angleDelta.y
+                if (dy !== 0)
+                    list.scrollBy(-dy / 120 * 72)
+                event.accepted = true
+            }
+        }
 
         delegate: Rectangle {
             required property var modelData
             required property int index
 
-            width: list.width
+            width: list.width - 12
             height: 56
             radius: 12
             color: index === root.currentIndex
-                ? Theme.secondaryContainer
-                : (rowMa.containsMouse ? Theme.alpha(Theme.inkSurf, 0.06) : "transparent")
+                ? Theme.surfaceActiveFillLauncher(Theme.glassAccentLauncher)
+                : (rowMa.containsMouse ? Theme.surfaceHoverLauncher(Theme.glassAccentLauncher) : "transparent")
+            border.width: index === root.currentIndex ? Theme.surfaceBorderWidth : 0
+            border.color: Theme.surfaceActiveBorderLauncher(Theme.glassAccentLauncher)
             Behavior on color { ColorAnimation { duration: 120 } }
 
             RowLayout {
@@ -187,6 +220,7 @@ Item {
 
                     AppText {
                         Layout.fillWidth: true
+                        visible: SettingsService.appDescriptions && text !== ""
                         text: modelData.entry.comment || modelData.entry.genericName || ""
                         color: Theme.inkSurfVar
                         font.pixelSize: 11

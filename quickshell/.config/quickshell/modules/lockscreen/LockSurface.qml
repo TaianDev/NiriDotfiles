@@ -93,19 +93,19 @@ Item {
             }
         }
 
+        // Persistent watcher: one shell loop instead of spawning a process every
+        // 50 ms. Reads any Caps Lock LED every 200 ms.
         Process {
-            id: capsLockChecker
-            command: ["bash", "-c", "for f in /sys/class/leds/input*::capslock/brightness; do [ -f \"$f\" ] && cat \"$f\" && break; done"]
-            stdout: StdioCollector {
-                onStreamFinished: root.capsLockOn = this.text.trim() === "1"
-            }
-        }
-
-        Timer {
-            interval: 50
-            repeat: true
+            id: capsLockWatcher
             running: true
-            onTriggered: capsLockChecker.running = true
+            command: ["bash", "-c",
+                "while :; do v=0; " +
+                "for f in /sys/class/leds/input*::capslock/brightness; do " +
+                "[ -f \"$f\" ] && [ \"$(cat \"$f\" 2>/dev/null)\" = 1 ] && v=1 && break; " +
+                "done; echo \"$v\"; sleep 0.2; done"]
+            stdout: SplitParser {
+                onRead: line => { root.capsLockOn = line.trim() === "1" }
+            }
         }
 
         Timer {
@@ -479,7 +479,6 @@ Item {
     Component.onCompleted: {
         wallpaperQuery.running = true
         userResolver.running = true
-        capsLockChecker.running = true
         entryFade.start()
     }
 

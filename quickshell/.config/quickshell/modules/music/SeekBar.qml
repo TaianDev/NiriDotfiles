@@ -35,6 +35,7 @@ Column {
             text: TimeUtils.formatMMSS(root.positionSecs)
             color: Theme.inkSurfVar
             font.pixelSize: 10
+            font.weight: Font.Bold
         }
 
         AppText {
@@ -42,6 +43,7 @@ Column {
             text: TimeUtils.formatMMSS(root.lengthSecs)
             color: Theme.inkSurfVar
             font.pixelSize: 10
+            font.weight: Font.Bold
         }
     }
 }

@@ -8,6 +8,7 @@ import "utils"
 import "./components"
 import "modules/bar"
 import "modules/launcher"
+import "modules/osd"
 
 ShellRoot {
     ThemeLoader { }
@@ -23,6 +24,11 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         Bar { }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Osd { }
     }
 
     UnifiedLauncher { id: globalLauncher }

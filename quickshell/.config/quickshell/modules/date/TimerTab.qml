@@ -282,7 +282,7 @@ Item {
                                     Layout.preferredWidth: 24
                                     Layout.fillHeight: true
                                     radius: 9
-                                    color: minusMa.containsMouse ? (minusMa.pressed ? Theme.alpha(Theme.inkSurf, 0.15) : Theme.alpha(Theme.inkSurf, 0.08)) : "transparent"
+                                    color: minusMa.containsMouse ? (minusMa.pressed ? Theme.pressedLayer() : Theme.hoverLayer()) : "transparent"
                                     Behavior on color { ColorAnimation { duration: 100 } }
 
                                     AppText { anchors.centerIn: parent; text: "−"; color: root.textMain; font.pixelSize: 15 }
@@ -320,7 +320,7 @@ Item {
                                         width: 2
                                         height: 15
                                         radius: 1
-                                        color: Theme.primary
+                                        color: Theme.softPrimary
                                         visible: index === root.activeFieldIndex && root.caretOn
                                     }
 
@@ -335,7 +335,7 @@ Item {
                                     Layout.preferredWidth: 24
                                     Layout.fillHeight: true
                                     radius: 9
-                                    color: plusMa.containsMouse ? (plusMa.pressed ? Theme.alpha(Theme.inkSurf, 0.15) : Theme.alpha(Theme.inkSurf, 0.08)) : "transparent"
+                                    color: plusMa.containsMouse ? (plusMa.pressed ? Theme.pressedLayer() : Theme.hoverLayer()) : "transparent"
                                     Behavior on color { ColorAnimation { duration: 100 } }
 
                                     AppText { anchors.centerIn: parent; text: "+"; color: root.textMain; font.pixelSize: 15 }
@@ -366,7 +366,7 @@ Item {
                     height: 30
                     radius: 15
 
-                    color: empMa.containsMouse ? Theme.alpha(Theme.secondary, 0.9) : Theme.secondaryContainer
+                    color: empMa.containsMouse ? Theme.hoverOn(Theme.secondaryContainer) : Theme.secondaryContainer
                     Behavior on color { ColorAnimation { duration: 150 } }
 
                     AppText {
@@ -443,7 +443,7 @@ Item {
                         height: 30
                         radius: 15
 
-                        color: canMa.containsMouse ? Theme.alpha(Theme.err, 0.9) : Theme.errContainer
+                        color: canMa.containsMouse ? Theme.hoverOn(Theme.errContainer) : Theme.errContainer
                         Behavior on color { ColorAnimation { duration: 150 } }
 
                         AppText {

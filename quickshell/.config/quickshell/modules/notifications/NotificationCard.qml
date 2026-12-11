@@ -12,7 +12,6 @@ Item {
     id: card
 
     required property var notification
-    property bool isCurrent: false
 
     readonly property string iconSrc: NotificationService.resolveIcon(notification)
     readonly property bool isCritical: notification?.urgency === NotificationUrgency.Critical
@@ -34,13 +33,13 @@ Item {
         NumberAnimation {
             property: "x"
             to: card.ListView.view ? card.ListView.view.width : card.width
-            duration: 250
+            duration: 200
             easing.type: Easing.InCubic
         }
         NumberAnimation {
             property: "opacity"
             to: 0.0
-            duration: 250
+            duration: 200
             easing.type: Easing.InCubic
         }
         onFinished: {
@@ -57,26 +56,36 @@ Item {
     Rectangle {
         id: surface
         width: parent.width
-        implicitHeight: content.implicitHeight + 20
-        radius: 14
-        color: isCurrent ? Theme.alpha(Theme.primary, 0.12) : (isCritical ? Theme.errContainer : Theme.surfaceVariant)
-        border.width: isCurrent ? 2 : 1
-        border.color: isCurrent ? Theme.primary : (isCritical ? Theme.err : Theme.outlineVariant)
+        implicitHeight: content.implicitHeight + 16
+        radius: 12
+        color: isCritical
+            ? (Theme.glassMode ? Theme.surfaceOverlay(Theme.errContainer, 0.20) : Theme.errContainer)
+            : Theme.surfaceFillFor(Theme.glassAccentNotifications)
+        border.width: Theme.containerBorderWidth
+        border.color: isCritical
+            ? (Theme.glassMode ? Theme.surfaceOverlay(Theme.err, 0.40) : Theme.surfaceContainerBorderError())
+            : Theme.surfaceContainerBorderFor(Theme.glassAccentNotifications)
+
+        SurfaceHighlight {
+            cornerRadius: parent.radius
+            tint: card.isCritical ? Theme.err : Theme.inkSurf
+            strength: Theme.glassHighlight
+        }
 
         ColumnLayout {
             id: content
-            width: parent.width - 20
-            x: 10
-            y: 10
-            spacing: 6
+            width: parent.width - 16
+            x: 8
+            y: 8
+            spacing: 4
 
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
 
                 Rectangle {
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 32
+                    Layout.preferredWidth: 30
+                    Layout.preferredHeight: 30
                     radius: 8
                     color: Theme.primaryContainer
 
@@ -171,19 +180,21 @@ Item {
 
             AppText {
                 Layout.fillWidth: true
-                Layout.topMargin: hasBody ? 0 : -2
+                Layout.topMargin: hasBody ? 0 : -1
                 text: card.bodyText
                 color: Theme.inkSurfVar
                 font.pixelSize: 12
                 lineHeight: 1.3
                 wrapMode: Text.WordWrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
                 visible: card.hasBody
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: card.hasImage ? 88 : 0
-                Layout.maximumHeight: card.hasImage ? 88 : 0
+                Layout.preferredHeight: card.hasImage ? 72 : 0
+                Layout.maximumHeight: card.hasImage ? 72 : 0
                 radius: 10
                 clip: true
                 color: Theme.surfaceVariant
@@ -192,6 +203,7 @@ Item {
                 Image {
                     anchors.fill: parent
                     source: card.hasImage ? NotificationService.resolveImage(notification) : ""
+                    sourceSize: Qt.size(Math.ceil(parent.width * 2), 144)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: true
@@ -199,8 +211,11 @@ Item {
             }
 
             Flow {
+                id: actionsFlow
                 Layout.fillWidth: true
                 Layout.topMargin: card.hasActions ? 2 : 0
+                Layout.preferredHeight: card.hasActions ? actionsFlow.implicitHeight : 0
+                Layout.maximumHeight: card.hasActions ? actionsFlow.implicitHeight : 0
                 spacing: 6
                 visible: card.hasActions
 
@@ -218,7 +233,9 @@ Item {
                             id: actionLabel
                             anchors.centerIn: parent
                             text: modelData?.text ?? ""
-                            color: Theme.primary
+                            color: Theme.glassMode
+                                ? Theme.softPrimary
+                                : (actionMa.containsMouse ? Theme.inkPrimCont : Theme.inkSecCont)
                             font.pixelSize: 11
                             font.weight: Font.Medium
                         }

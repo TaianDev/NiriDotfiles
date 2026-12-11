@@ -6,156 +6,183 @@ import "../../services"
 import "../../utils"
 import "../../components"
 
-// Módulo de privacidad: quién usa el micrófono (Audio) y la cámara (Video).
-// Dos filas por sección: píldora de sección (arriba) y apps (abajo), centradas.
-ColumnLayout {
+// Tarjeta B: quién usa el micrófono y la cámara, en dos paneles internos.
+Rectangle {
     id: root
-    spacing: 8
+
+    implicitWidth: 196
+    implicitHeight: 306
+    radius: 12
+    color: Theme.surfaceFillPanel(Theme.glassAccentPrivacy)
+    border.width: Theme.containerBorderWidth
+    border.color: Theme.surfaceContainerBorderPanel(Theme.glassAccentPrivacy)
+
+    SurfaceHighlight { cornerRadius: parent.radius }
 
     // Activa el polling solo cuando el hub está abierto en la sección Home.
     readonly property bool hubHome: HubService.opened && HubService.section === 0
+    readonly property int activeCount: PrivacyService.audio.length + PrivacyService.video.length
     onHubHomeChanged: PrivacyService.active = hubHome
-    Component.onCompleted: PrivacyService.active = false
+    Component.onCompleted: PrivacyService.active = root.hubHome
 
-    // ── Audio ──
-    Item {
-        Layout.fillWidth: true
-        implicitHeight: audioHeader.height + 6 + audioFlow.implicitHeight
-
-        HeaderPill {
-            id: audioHeader
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-            iconSource: AppPaths.iconsDir + "mic.svg"
-            label: "Audio"
-        }
-
-        Flow {
-            id: audioFlow
-            anchors.top: audioHeader.bottom
-            anchors.topMargin: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(audioFlow.implicitWidth, root.width)
-            spacing: 6
-
-            Repeater {
-                model: PrivacyService.audio
-                AppPill {
-                    required property var modelData
-                    name: modelData.name
-                    binary: modelData.binary
-                    canKill: modelData.pid > 1
-                    onKilled: PrivacyService.killPid(modelData.pid)
-                }
-            }
-
-            AppText {
-                height: 24
-                verticalAlignment: Text.AlignVCenter
-                text: "No active apps"
-                color: Theme.inkSurfVar
-                font.pixelSize: 10
-                opacity: 0.5
-                visible: PrivacyService.audio.length === 0
-            }
-        }
-    }
-
-    // ── Video ──
-    Item {
-        Layout.fillWidth: true
-        implicitHeight: videoHeader.height + 6 + videoFlow.implicitHeight
-
-        HeaderPill {
-            id: videoHeader
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-            glyph: "\uf030"
-            label: "Video"
-        }
-
-        Flow {
-            id: videoFlow
-            anchors.top: videoHeader.bottom
-            anchors.topMargin: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(videoFlow.implicitWidth, root.width)
-            spacing: 6
-
-            Repeater {
-                model: PrivacyService.video
-                AppPill {
-                    required property var modelData
-                    name: modelData.name
-                    binary: modelData.binary
-                    canKill: modelData.pid > 1
-                    onKilled: PrivacyService.killPid(modelData.pid)
-                }
-            }
-
-            AppText {
-                height: 24
-                verticalAlignment: Text.AlignVCenter
-                text: "No active apps"
-                color: Theme.inkSurfVar
-                font.pixelSize: 10
-                opacity: 0.5
-                visible: PrivacyService.video.length === 0
-            }
-        }
-    }
-
-    Item { Layout.fillHeight: true }
-
-    // ── Píldora de encabezado (identifica la sección) ──
-    component HeaderPill: Rectangle {
-        id: header
-        property string label: ""
-        property string iconSource: ""
-        property string glyph: ""
-
-        implicitWidth: hdr.implicitWidth + 18
-        implicitHeight: 24
-        radius: 12
-        color: Theme.alpha(Theme.surfaceVariant, 0.55)
-        border.width: 1
-        border.color: Theme.alpha(Theme.outline, 0.3)
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 10
+        spacing: 5
 
         RowLayout {
-            id: hdr
-            anchors.centerIn: parent
+            Layout.fillWidth: true
             spacing: 5
 
-            SvgIcon {
-                visible: header.iconSource !== ""
-                source: header.iconSource
-                size: 12
-                tint: Theme.primary
+            SectionTitle {
+                icon: "lock.svg"
+                label: "Privacy"
+                iconSize: 12
+                fontSize: 11
+            }
+
+            Item {
+                Layout.fillWidth: true
+
+                SvgIcon {
+                    anchors.centerIn: parent
+                    source: AppPaths.iconsDir + "pin.svg"
+                    size: 20
+                    tint: Theme.glassAccentPrivacy
+                    opacity: 0.72
+                }
             }
 
             AppText {
-                visible: header.glyph !== ""
-                text: header.glyph
-                color: Theme.primary
-                font.pixelSize: 12
+                text: root.activeCount + " active"
+                color: root.activeCount > 0 ? Theme.softPrimary : Theme.inkSurfVar
+                opacity: root.activeCount > 0 ? 1.0 : 0.6
+                font.pixelSize: 9
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 6
+
+            PrivacyPanel {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                label: "Audio"
+                iconName: "mic.svg"
+                accent: Theme.primary
+                apps: PrivacyService.audio
             }
 
-            AppText {
-                text: header.label
-                color: Theme.inkSurf
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
+            PrivacyPanel {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                label: "Video"
+                iconName: "screenshot.svg"
+                accent: Theme.secondary
+                apps: PrivacyService.video
             }
         }
     }
 
-    // ── Píldora de app (icono de la app + nombre + matar) ──
+    component PrivacyPanel: Rectangle {
+        id: panel
+        property string label: ""
+        property string iconName: ""
+        property color accent: Theme.primary
+        property var apps: []
+
+        radius: 8
+        color: Theme.glassMode ? Theme.surfaceOverlay(panel.accent, 0.06) : Theme.materialTintPanel(panel.accent)
+        border.width: Theme.containerBorderWidth
+        border.color: Theme.glassMode ? Theme.surfaceOverlay(panel.accent, 0.22) : Theme.materialContainerBorder()
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 6
+            spacing: 4
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 5
+
+                SectionTitle {
+                    icon: panel.iconName
+                    label: panel.label
+                    iconSize: 11
+                    fontSize: 11
+                }
+
+                Item { Layout.fillWidth: true }
+
+                AppText {
+                    visible: panel.apps.length > 0
+                    text: String(panel.apps.length)
+                    color: Theme.inkSurfVar
+                    opacity: 0.65
+                    font.pixelSize: 9
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                Flickable {
+                    id: flick
+                    anchors.fill: parent
+                    visible: panel.apps.length > 0
+                    clip: true
+                    contentWidth: width
+                    contentHeight: appColumn.height
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Column {
+                        id: appColumn
+                        width: flick.width
+                        spacing: 4
+
+                        Repeater {
+                            model: panel.apps
+
+                            AppPill {
+                                required property var modelData
+                                width: appColumn.width
+                                name: modelData.name
+                                binary: modelData.binary
+                                canKill: modelData.pid > 1
+                                onKilled: PrivacyService.killPid(modelData.pid)
+                            }
+                        }
+                    }
+                }
+
+                AppText {
+                    anchors.centerIn: parent
+                    visible: panel.apps.length === 0
+                    text: "No active apps"
+                    color: Theme.inkSurfVar
+                    font.pixelSize: 10
+                    opacity: 0.6
+                }
+            }
+        }
+    }
+
+    // Fila de aplicación: icono + nombre + cerrar.
     component AppPill: Rectangle {
         id: appPill
         property string name: ""
         property string binary: ""
         property bool canKill: true
         signal killed()
+
+        implicitHeight: 24
+        radius: 8
+        color: Theme.surfaceFillFor(Theme.glassAccentPrivacy)
+        border.width: Theme.surfaceBorderWidth
+        border.color: Theme.surfaceBorderFor(Theme.glassAccentPrivacy)
 
         readonly property string iconSource: {
             let e = null
@@ -174,22 +201,16 @@ ColumnLayout {
             return IconResolver.fallbackAppIcon()
         }
 
-        implicitWidth: appRow.implicitWidth + 16
-        implicitHeight: 24
-        radius: 12
-        color: Theme.alpha(Theme.surfaceVariant, 0.45)
-        border.width: 1
-        border.color: Theme.alpha(Theme.outline, 0.2)
-
         RowLayout {
-            id: appRow
-            anchors.centerIn: parent
-            spacing: 6
+            anchors.fill: parent
+            anchors.leftMargin: 6
+            anchors.rightMargin: 6
+            spacing: 4
 
             Image {
                 visible: appPill.iconSource !== ""
                 source: appPill.iconSource
-                sourceSize: Qt.size(14, 14)
+                sourceSize: Qt.size(28, 28)
                 Layout.preferredWidth: 14
                 Layout.preferredHeight: 14
                 fillMode: Image.PreserveAspectFit
@@ -198,11 +219,11 @@ ColumnLayout {
             }
 
             AppText {
+                Layout.fillWidth: true
                 text: appPill.name
                 color: Theme.inkSurf
                 font.pixelSize: 10
                 elide: Text.ElideRight
-                Layout.maximumWidth: 120
             }
 
             AppText {
@@ -215,7 +236,7 @@ ColumnLayout {
                 MouseArea {
                     id: killMa
                     anchors.fill: parent
-                    anchors.margins: -6
+                    anchors.margins: -5
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: appPill.killed()

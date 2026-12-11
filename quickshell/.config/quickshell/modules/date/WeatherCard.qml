@@ -58,7 +58,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: 8
-                    color: Theme.alpha(Theme.inkSurf, 0.05)
+                    color: Theme.glassMode ? Theme.surfaceOverlay(Theme.inkSurf, 0.05) : Theme.surfaceContainer
 
                     ColumnLayout {
                         anchors.fill: parent

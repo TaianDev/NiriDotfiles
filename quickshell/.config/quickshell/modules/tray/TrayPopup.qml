@@ -46,7 +46,7 @@ MorphMenu {
         id: anchorWatch
         a: tray.hostWindow ? tray.hostWindow.contentItem : null
         b: tray.widgetRef
-        commonParent: tray.hostWindow ? tray.hostWindow.contentItem : null
+        commonParent: null
     }
     collapsedRect: {
         anchorWatch.transform
@@ -146,9 +146,9 @@ MorphMenu {
                         width: tray.iconCell
                         height: tray.iconCell
                         radius: 8
-                        color: iconMa.containsMouse ? Theme.alpha(Theme.inkSurf, 0.1) : "transparent"
-                        border.width: iconMa.containsMouse ? 1 : 0
-                        border.color: Theme.alpha(Theme.outlineVariant, 0.35)
+                        color: iconMa.containsMouse ? Theme.hoverLayer() : "transparent"
+                        border.width: iconMa.containsMouse ? Theme.surfaceBorderWidth : 0
+                        border.color: Theme.surfaceOverlay(Theme.outlineVariant, 0.35)
                         Behavior on color { ColorAnimation { duration: 120 } }
 
                         Image {

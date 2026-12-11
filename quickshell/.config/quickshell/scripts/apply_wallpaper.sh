@@ -18,6 +18,7 @@ MODE="dark"                # matugen --mode (light|dark|smart)
 CONTRAST="0"               # matugen --contrast (-1..1)
 SRC_INDEX="0"              # matugen --source-color-index (0..4)
 TRANSITION="wave"          # awww --transition-type
+FIT="crop"                 # awww --resize (crop|fit|stretch|no)
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -41,6 +42,10 @@ while [ $# -gt 0 ]; do
     TRANSITION="$2"
     shift 2
     ;;
+  --fit)
+    FIT="$2"
+    shift 2
+    ;;
   *) shift ;;
   esac
 done
@@ -55,7 +60,7 @@ done
 
 # Theme.qml is generated outside ~/.config/quickshell on purpose: Quickshell
 # hot-reloads its config when a .qml inside that dir changes, which would kill
-# this script before the OSD/wallpaper steps below run.
+# this script before the wallpaper steps below run.
 mkdir -p "$HOME/.local/state/quickshell"
 
 # 1. GENERATE RESOURCES (blocking; same order as pywal_global_update.sh)
@@ -116,13 +121,8 @@ if command -v gsettings >/dev/null 2>&1; then
   gsettings set org.gnome.desktop.interface color-scheme "$GTK_COLOR_SCHEME" 2>/dev/null || true
 fi
 
-# 1.5 RELOAD OSD (swayosd-server only reads style.css on startup)
-pkill -x swayosd-server 2>/dev/null || true
-sleep 0.3
-GSK_RENDERER=gl setsid -f swayosd-server --top-margin 0.95 >/dev/null 2>&1
-
 # 2. APPLY THE WALLPAPER
-awww img "$WALLPAPER_PATH" --transition-type "$TRANSITION" \
+awww img "$WALLPAPER_PATH" --transition-type "$TRANSITION" --resize "$FIT" \
   --transition-fps 60 --transition-duration 1.5 &
 
 # 3. RELOAD APPLICATIONS (Theme.qml is watched by ThemeLoader; no shell restart needed)

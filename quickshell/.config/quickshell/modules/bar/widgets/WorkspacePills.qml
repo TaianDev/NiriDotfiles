@@ -90,11 +90,11 @@ PillBase {
 
                     color: {
                         if (isActive)
-                            return Theme.primary
+                            return Theme.softPrimary
                         if (isUrgent)
                             return Theme.err
                         if (isOccupied)
-                            return Theme.alpha(Theme.primary, 0.25)
+                            return Theme.surfaceOverlay(Theme.primary, 0.25)
                         return Theme.surfaceVariant
                     }
 

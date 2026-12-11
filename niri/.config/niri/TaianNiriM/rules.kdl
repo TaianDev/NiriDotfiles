@@ -83,6 +83,10 @@ window-rule {
     background-effect { blur true; xray false; }
 }
 
+window-rule {
+    match app-id="hyprmusic"
+    background-effect { blur true; xray false; }
+}
 // ============================================================================
 // Layer Rules — Blur (equivalent to Hyprland's layer_rule)
 // ============================================================================
@@ -104,12 +108,7 @@ window-rule {
 // Real shell (quickshell) namespaces:
 //   flare_bar_<output>, flare_launcher,
 //   flare_notifications_<screen>, flare_notif_popups_<screen>,
-//   flare_assistant_<screen>, swayosd, logout_dialog, signature
-
-layer-rule {
-    match namespace="swayosd"
-    background-effect { blur false; }
-}
+//   flare_assistant_<screen>, logout_dialog, signature
 
 layer-rule {
     match namespace="logout_dialog"

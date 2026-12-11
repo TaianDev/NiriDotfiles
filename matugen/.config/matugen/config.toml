@@ -1,8 +1,8 @@
 [config]
 
-[templates.wlogout]
-input_path = "~/.config/matugen/templates/wlogout-colors.css"
-output_path = "~/.config/wlogout/colors.css"
+#[templates.wlogout]
+#input_path = "~/.config/matugen/templates/wlogout-colors.css"
+#output_path = "~/.config/wlogout/colors.css"
 
 [templates.gtk3]
 input_path = "~/.config/matugen/templates/gtk-colors.css"
@@ -24,6 +24,16 @@ output_path = '~/.local/state/quickshell/Theme.qml'
 input_path = '~/.config/matugen/templates/niri.kdl'
 output_path = '~/.config/niri/colors.kdl'
 
-[templates.swayosd]
-input_path = '~/.config/matugen/templates/swayosd.css'
-output_path = '~/.config/swayosd/style.css'
+[templates.hyprmusic]
+input_path = '/home/taian/.config/hyprmusic/matugen-template.json'
+output_path = '/home/taian/.config/hyprmusic/colors.json'
+#[templates.spicetify]
+#input_path = "~/.config/matugen/templates/spicetify.ini"
+#output_path = "~/.config/spicetify/Themes/matugen/color.ini"
+# -n: patch files but do not restart Spotify (avoids interrupting playback).
+# Absolute path: ~/.spicetify is not always in PATH (niri/quickshell).
+#post_hook = "$HOME/.spicetify/spicetify apply -n || true"
+
+#[templates.swayosd]
+#input_path = '~/.config/matugen/templates/swayosd.css'
+#output_path = '~/.config/swayosd/style.css'

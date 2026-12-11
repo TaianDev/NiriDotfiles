@@ -34,8 +34,8 @@ Item {
         { label: "Rainbow", value: "scheme-rainbow" },
         { label: "Smart", value: "scheme-smart" }
     ]
-    readonly property var modeLabels: ["Dark", "Light", "Smart"]
-    readonly property var modeValues: ["dark", "light", "smart"]
+    readonly property var modeLabels: ["Dark Material", "Light Material", "Dark Glass"]
+    readonly property var modeValues: ["dark-material", "light-material", "dark-glass"]
     readonly property var transitionLabels: ["None", "Simple", "Fade", "Left", "Right", "Top",
         "Bottom", "Wipe", "Wave", "Grow", "Center", "Any", "Outer", "Random"]
     readonly property var transitionValues: ["none", "simple", "fade", "left", "right", "top",
@@ -49,8 +49,8 @@ Item {
     }
     function modeIndex() {
         if (!root.service) return 0
-        const i = root.modeValues.indexOf(root.service.mode)
-        return i < 0 ? 0 : i
+        if (root.service.style === "glass") return 2
+        return root.service.mode === "light" ? 1 : 0
     }
     function transitionIndex() {
         if (!root.service) return 0
@@ -58,9 +58,13 @@ Item {
         return i < 0 ? 0 : i
     }
     function regen() {
-        if (root.service && root.activeWallpaperPath !== "")
-            root.service.apply(root.activeWallpaperPath)
-        else if (root.service)
+        if (!root.service) return
+        const target = root.activeWallpaperPath !== ""
+            ? root.activeWallpaperPath
+            : root.service.wallpaperPath
+        if (target !== "")
+            root.service.apply(target)
+        else
             root.service.save()
     }
     function setContrast(x) {
@@ -277,9 +281,11 @@ Item {
             // Folder selector
             Rectangle {
                 Layout.preferredWidth: 40; Layout.preferredHeight: 40; radius: 20
-                color: Theme.surfaceVariant
-                border.width: 1
-                border.color: root.fbOpen ? Theme.primary : Theme.outlineVariant
+                color: Theme.surfaceControlFillLauncher(Theme.glassAccentLauncher)
+                border.width: Theme.surfaceBorderWidth
+                border.color: root.fbOpen
+                    ? Theme.glassAccentLauncher
+                    : Theme.surfaceControlBorderLauncher(Theme.glassAccentLauncher)
                 SvgIcon {
                     anchors.centerIn: parent
                     source: root.iconsPath + "files.svg"; size: 17
@@ -296,9 +302,9 @@ Item {
                 Layout.preferredWidth: Math.min(pathText.implicitWidth + 24, 200)
                 Layout.preferredHeight: 38
                 radius: 19
-                color: Theme.surfaceVariant
-                border.width: 1
-                border.color: Theme.outlineVariant
+                color: Theme.surfaceControlFillLauncher(Theme.glassAccentLauncher)
+                border.width: Theme.surfaceBorderWidth
+                border.color: Theme.surfaceControlBorderLauncher(Theme.glassAccentLauncher)
 
                 AppText {
                     id: pathText
@@ -315,6 +321,7 @@ Item {
             // Matugen scheme
             MiniComboBox {
                 id: schemeCombo
+                accent: Theme.glassAccentLauncher
                 displayWidth: 124
                 model: root.schemes.map(s => s.label)
                 currentIndex: root.schemeIndex()
@@ -329,14 +336,16 @@ Item {
             // Matugen mode
             MiniComboBox {
                 id: modeCombo
-                displayWidth: 76
+                accent: Theme.glassAccentLauncher
+                displayWidth: 150
                 model: root.modeLabels
                 currentIndex: root.modeIndex()
                 onActivated: index => {
-                    if (root.service) {
-                        root.service.mode = root.modeValues[index]
-                        root.regen()
-                    }
+                    if (!root.service) return
+                    const value = root.modeValues[index]
+                    root.service.style = value === "dark-glass" ? "glass" : "material"
+                    root.service.mode = value === "light-material" ? "light" : "dark"
+                    root.regen()
                 }
             }
 
@@ -383,6 +392,7 @@ Item {
             // awww transition (incl. Random)
             MiniComboBox {
                 id: animCombo
+                accent: Theme.glassAccentLauncher
                 displayWidth: 104
                 model: root.transitionLabels
                 currentIndex: root.transitionIndex()
@@ -420,8 +430,8 @@ Item {
 
         Rectangle {
             width: 460; height: 360; anchors.centerIn: parent
-            radius: 16; color: Theme.alpha(Theme.background, 0.90)
-            border.width: 1; border.color: Theme.alpha(Theme.outlineVariant, 0.55)
+            radius: 16; color: Theme.surfaceOverlay(Theme.background, 0.90)
+            border.width: Theme.surfaceBorderWidth; border.color: Theme.surfaceOverlay(Theme.outlineVariant, 0.55)
             MouseArea { anchors.fill: parent; onClicked: {} }
 
             ColumnLayout {
@@ -459,7 +469,7 @@ Item {
                         height: root.currentPath !== AppPaths.wallpapersPath ? 38 : 0
                         visible: root.currentPath !== AppPaths.wallpapersPath
                         radius: 8
-                        color: upMa.containsMouse ? Theme.alpha(Theme.inkSurf, 0.08) : "transparent"
+                        color: upMa.containsMouse ? Theme.hoverLayer() : "transparent"
                         RowLayout {
                             anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                             spacing: 8
@@ -478,7 +488,7 @@ Item {
 
                     delegate: Rectangle {
                         width: dirList.width; height: 38; radius: 8
-                        color: dirMa.containsMouse ? Theme.alpha(Theme.inkSurf, 0.08) : "transparent"
+                        color: dirMa.containsMouse ? Theme.hoverLayer() : "transparent"
                         RowLayout {
                             anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                             spacing: 8

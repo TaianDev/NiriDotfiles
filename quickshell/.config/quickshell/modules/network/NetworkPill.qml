@@ -11,9 +11,35 @@ PillBase {
 
     property var hostWindow: null
     property string iconsPath: Qt.resolvedUrl("../../assets/icons/")
+    property bool isOpened: false
+
+    readonly property string popupId: PopupManager.networkId + ":"
+        + (root.hostWindow && root.hostWindow.screen ? root.hostWindow.screen.name : "none")
 
     property real rxSpeed: SystemMonitorService.rxSpeed
     property real txSpeed: SystemMonitorService.txSpeed
+
+    function togglePopup() {
+        if (root.isOpened) {
+            root.isOpened = false
+            return
+        }
+        PopupManager.openExclusive(root.popupId)
+        root.isOpened = true
+    }
+
+    onIsOpenedChanged: {
+        if (!root.isOpened)
+            PopupManager.notifyClosed(root.popupId)
+    }
+
+    Connections {
+        target: PopupManager
+        function onCloseRequested(id) {
+            if (id === root.popupId)
+                root.isOpened = false
+        }
+    }
 
     content: RowLayout {
         id: contentRow
@@ -35,13 +61,8 @@ PillBase {
         }
     }
 
-    function togglePopup() {
-        HubService.toggle(0, root)
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.RightButton
-        onClicked: root.togglePopup()
+    TapHandler {
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onTapped: root.togglePopup()
     }
 }

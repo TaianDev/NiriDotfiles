@@ -2,13 +2,13 @@ import QtQuick
 import Quickshell
 import "../../../components"
 import "../../../core"
+import "../../../services"
 
 Item {
     id: root
 
     property string iconsPath: AppPaths.iconsDir
     property int iconSize: 16
-    readonly property string launcherScript: AppPaths.homeDir + "/.config/wlogout/launcher.sh"
 
     implicitWidth: 28
     implicitHeight: 28
@@ -17,7 +17,7 @@ Item {
         anchors.centerIn: parent
         source: root.iconsPath + "power.svg"
         size: root.iconSize
-        tint: Theme.err
+        tint: Theme.softError
         opacity: ma.containsMouse ? 0.65 : 1.0
         Behavior on opacity { ColorAnimation { duration: 150 } }
     }
@@ -27,6 +27,6 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Quickshell.execDetached(["bash", root.launcherScript])
+        onClicked: SessionService.togglePanel()
     }
 }

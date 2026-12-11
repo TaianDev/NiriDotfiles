@@ -4,10 +4,15 @@ singleton NotificationService 1.0 NotificationService.qml
 singleton AssistantService 1.0 AssistantService.qml
 singleton TranslationService 1.0 TranslationService.qml
 singleton NetworkStatusService 1.0 NetworkStatusService.qml
+singleton CaffeineService 1.0 CaffeineService.qml
+singleton NetworkBackend 1.0 NetworkBackend.qml
+singleton VpnBackend 1.0 VpnBackend.qml
 singleton PopupManager 1.0 PopupManager.qml
 singleton NiriData 1.0 NiriData.qml
 singleton SystemMonitorService 1.0 SystemMonitorService.qml
 singleton AudioService 1.0 AudioService.qml
+singleton AudioBackend 1.0 AudioBackend.qml
+singleton OsdService 1.0 OsdService.qml
 singleton SessionService 1.0 SessionService.qml
 singleton NotesService 1.0 NotesService.qml
 singleton LauncherService 1.0 LauncherService.qml
@@ -18,3 +23,4 @@ singleton SystemInfoService 1.0 SystemInfoService.qml
 singleton HubService 1.0 HubService.qml
 singleton MediaService 1.0 MediaService.qml
 singleton PrivacyService 1.0 PrivacyService.qml
+singleton SettingsService 1.0 SettingsService.qml

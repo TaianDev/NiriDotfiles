@@ -10,9 +10,11 @@ Item {
     id: root
     visible: false
 
-    // Lima, Peru
-    readonly property real latitude: -12.0464
-    readonly property real longitude: -77.0428
+    // Default location: Lima, Peru (used when no manual city is set).
+    readonly property real defaultLatitude: -12.0464
+    readonly property real defaultLongitude: -77.0428
+    property real latitude: root.defaultLatitude
+    property real longitude: root.defaultLongitude
 
     readonly property string endpoint: "https://api.open-meteo.com/v1/forecast"
         + "?latitude=" + root.latitude
@@ -26,6 +28,11 @@ Item {
         + "?latitude=" + root.latitude
         + "&longitude=" + root.longitude
         + "&localityLanguage=en"
+
+    // Forward geocoding for a manual city (Settings), without an API key.
+    readonly property string geocodeEndpoint: "https://geocoding-api.open-meteo.com/v1/search"
+        + "?name=" + encodeURIComponent(SettingsService.weatherCity.trim())
+        + "&count=1&language=en&format=json"
 
     property string glyph: ""
     property string temperature: ""
@@ -69,10 +76,14 @@ Item {
         return "\ue302"
     }
 
+    function unitValue(celsius) {
+        return SettingsService.weatherFahrenheit ? celsius * 9 / 5 + 32 : celsius
+    }
+
     function formatTemperature(t) {
         if (t === undefined || t === null || isNaN(t))
             return ""
-        return Math.round(t) + "\u00b0C"
+        return Math.round(root.unitValue(t)) + (SettingsService.weatherFahrenheit ? "\u00b0F" : "\u00b0C")
     }
 
     function weekdayShort(dateStr) {
@@ -94,6 +105,40 @@ Item {
             return
         geoFetch.running = false
         geoFetch.running = true
+    }
+
+    // Manual city from Settings: geocode it, or fall back to the default.
+    function applyCity() {
+        const c = SettingsService.weatherCity.trim()
+        if (c === "") {
+            root.latitude = root.defaultLatitude
+            root.longitude = root.defaultLongitude
+            root.refreshCity()
+            root.refresh()
+            return
+        }
+        if (cityFetch.running)
+            cityFetch.running = false
+        cityFetch.running = true
+    }
+
+    function parseGeocode(text) {
+        if (!text || text.trim() === "")
+            return
+        let data = null
+        try {
+            data = JSON.parse(text)
+        } catch (e) {
+            return
+        }
+        const r = data?.results?.[0]
+        if (!r)
+            return
+        root.latitude = r.latitude
+        root.longitude = r.longitude
+        root.city = r.name ?? ""
+        root.country = r.country ?? ""
+        root.refresh()
     }
 
     function parse(text) {
@@ -121,8 +166,8 @@ Item {
                 list.push({
                     weekday: root.weekdayShort(daily.time[i]),
                     glyph: root.glyphFor(daily.weather_code[i]),
-                    max: Math.round(daily.temperature_2m_max[i]),
-                    min: Math.round(daily.temperature_2m_min[i])
+                    max: Math.round(root.unitValue(daily.temperature_2m_max[i])),
+                    min: Math.round(root.unitValue(daily.temperature_2m_min[i]))
                 })
             }
             root.forecast = list
@@ -166,6 +211,14 @@ Item {
         }
     }
 
+    Process {
+        id: cityFetch
+        command: ["curl", "-sL", "--max-time", "10", root.geocodeEndpoint]
+        stdout: StdioCollector {
+            onStreamFinished: root.parseGeocode(this.text)
+        }
+    }
+
     Timer {
         interval: 1800000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: root.refresh()
@@ -189,8 +242,18 @@ Item {
         }
     }
 
+    Connections {
+        target: SettingsService
+        function onWeatherCityChanged() { root.applyCity() }
+        function onWeatherFahrenheitChanged() { root.refresh() }
+    }
+
     Component.onCompleted: {
-        root.refresh()
-        root.refreshCity()
+        if (SettingsService.weatherCity.trim() !== "")
+            root.applyCity()
+        else {
+            root.refresh()
+            root.refreshCity()
+        }
     }
 }

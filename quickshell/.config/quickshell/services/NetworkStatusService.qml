@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell.Io
 import Quickshell.Bluetooth
-import Quickshell.Wayland
 import "../core"
 import "../utils"
 
@@ -20,8 +19,11 @@ Item {
     property string wifiNetwork: ""
     property bool airplaneMode: false
     property bool dndMode: false
+    property bool dndExternal: false
     property bool nightMode: false
-    property bool caffeineMode: false
+    property int nightLevel: 50                 // 0 = 6500 K, 100 = 3000 K
+    readonly property int nightTemp: 6500 - Math.round(root.nightLevel * 35)
+    readonly property int nightHighTemp: root.nightTemp + 1
 
     property real sysVol: 0
     property bool sysVolMute: false
@@ -71,6 +73,8 @@ Item {
         root.airplaneMode = root.parseBool(parts[2])
         root.wifiEnabled = parts[0] === "enabled" && !root.airplaneMode
         root.wifiNetwork = root.wifiEnabled ? (parts[1] ?? "") : ""
+        if (root.dndExternal)
+            root.dndMode = root.parseBool(parts[3])
 
         root.sysVol = root.parsePercent(parts[5], root.sysVol)
         root.sysVolMute = root.parseBool(parts[6])
@@ -172,10 +176,6 @@ Item {
                 return ["bash", "-c",
                     "if command -v dunstctl >/dev/null; then dunstctl set-paused false; " +
                     "elif command -v makoctl >/dev/null; then makoctl mode -r dnd; fi; true"]
-            case "night_on":
-                return ["bash", "-c", "wlsunset -t 4000 -T 6500 &"]
-            case "night_off":
-                return ["pkill", "wlsunset"]
             case "vol":
                 return ["bash", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + (parseInt(actionValue) / 100)]
             case "mic":
@@ -200,6 +200,13 @@ Item {
         command: actionCmd
     }
 
+    Timer {
+        id: nightApplyTimer
+        interval: 140
+        repeat: false
+        onTriggered: root.applyNight()
+    }
+
     function setWifiEnabled(enabled) {
         if (enabled) { root.airplaneMode = false; root.wifiEnabled = true; root.runAction("wifi_on") }
         else { root.wifiEnabled = false; root.wifiNetwork = ""; root.runAction("wifi_off") }
@@ -214,19 +221,56 @@ Item {
         } else { root.runAction("airplane_off") }
     }
 
-    function setDndMode(enabled) { root.dndMode = enabled }
-    function setNightMode(enabled) {
-        root.nightMode = enabled
-        sunsetRunner.actionCmd = enabled ? ["bash", "-c", "wlsunset -t 5000 -T 6500"] : ["pkill", "wlsunset"]
+    function setDndMode(enabled) {
+        root.dndMode = enabled
+        if (root.dndExternal)
+            root.runAction(enabled ? "dnd_on" : "dnd_off")
+    }
+
+    function setBluetoothEnabled(enabled) {
+        if (!root.btAdapter)
+            return
+        if (enabled && root.airplaneMode) {
+            root.airplaneMode = false
+            root.runAction("airplane_off")
+        }
+        root.btAdapter.enabled = enabled
+        Qt.callLater(root.refresh)
+    }
+    function applyNight() {
+        if (!root.nightMode)
+            return
         sunsetRunner.running = false
+        sunsetRunner.actionCmd = ["wlsunset", "-t", String(root.nightTemp),
+            "-T", String(root.nightHighTemp)]
         sunsetRunner.running = true
     }
 
-    // Caffeine: evita el apagado de pantalla / suspensión por inactividad.
-    function setCaffeineMode(enabled) { root.caffeineMode = enabled }
+    function setNightMode(enabled) {
+        if (root.nightMode === enabled)
+            return
+        root.nightMode = enabled
+        nightApplyTimer.stop()
+        if (enabled) {
+            root.applyNight()
+        } else {
+            sunsetRunner.running = false
+            sunsetRunner.actionCmd = ["pkill", "wlsunset"]
+            sunsetRunner.running = true
+        }
+    }
 
-    IdleInhibitor {
-        enabled: root.caffeineMode
+    function setNightLevel(level) {
+        const n = Number(level)
+        if (isNaN(n))
+            return
+        const value = Math.max(0, Math.min(100, Math.round(n)))
+        if (root.nightLevel === value && root.nightMode)
+            return
+        root.nightLevel = value
+        if (!root.nightMode)
+            root.nightMode = true
+        nightApplyTimer.restart()
     }
 
     // Brillo optimista: actualiza el estado al instante para que el slider no
@@ -243,9 +287,24 @@ Item {
         actionRunner.running = true
     }
 
+    Process {
+        id: dndProbe
+        command: ["bash", "-c",
+            "command -v dunstctl >/dev/null 2>&1 || command -v makoctl >/dev/null 2>&1"]
+        onExited: (code) => root.dndExternal = code === 0
+        Component.onCompleted: running = true
+    }
+
     Connections {
         target: Theme
         function onThemeUpdated() { Qt.callLater(root.refresh) }
+    }
+
+    IpcHandler {
+        target: "night"
+
+        function toggle(): void { root.setNightMode(!root.nightMode) }
+        function level(value: int): void { root.setNightLevel(value) }
     }
 
     Component.onCompleted: Qt.callLater(root.refresh)

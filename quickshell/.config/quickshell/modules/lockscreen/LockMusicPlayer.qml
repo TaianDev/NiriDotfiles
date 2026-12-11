@@ -234,6 +234,7 @@ Item {
                         source: root.resolvedArtUrl !== ""
                             ? root.resolvedArtUrl
                             : root.defaultArtPath
+                        sourceSize: Qt.size(280, 280)
                         fillMode: Image.PreserveAspectCrop
                         cache: true
                         asynchronous: true

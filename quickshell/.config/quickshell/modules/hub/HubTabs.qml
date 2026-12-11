@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import "../../core"
 import "../../components"
 
-// Selector de sección del hub: Home / Date / Task (centrado, con cerrar a la derecha).
+// Selector de sección del hub: Home / Date / Tasks / Settings.
+// Inactivas en glass; la activa conserva el relleno plano de Material You.
 Item {
     id: root
 
@@ -14,9 +15,10 @@ Item {
     implicitHeight: 30
 
     readonly property var sections: [
-        { label: "Home", icon: "apps.svg" },
-        { label: "Date", icon: "calendar.svg" },
-        { label: "Tasks", icon: "tasks.svg" }
+        { label: "Home", icon: "home.svg", accent: Theme.glassAccentHome },
+        { label: "Date", icon: "calendar.svg", accent: Theme.glassAccentCalendar },
+        { label: "Tasks", icon: "tasks.svg", accent: Theme.glassAccentTasks },
+        { label: "Settings", icon: "settings.svg", accent: Theme.glassAccentSettings }
     ]
 
     Row {
@@ -28,16 +30,46 @@ Item {
             model: root.sections
 
             Rectangle {
+                id: tab
                 required property var modelData
                 required property int index
+                readonly property color tabAccent: index === 1 ? Theme.glassAccentCalendar
+                    : index === 2 ? Theme.glassAccentTasks
+                    : index === 3 ? Theme.glassAccentSettings
+                    : Theme.glassAccentHome
 
                 width: row.implicitWidth + 22
                 height: 30
                 radius: 15
-                color: index === root.current
-                    ? Theme.alpha(Theme.primary, 0.20)
-                    : (ma.containsMouse ? Theme.alpha(Theme.inkSurf, 0.07) : "transparent")
-                Behavior on color { ColorAnimation { duration: 120 } }
+                color: "transparent"
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    opacity: index === root.current ? 0 : 1
+                    color: Theme.surfaceControlFillFor(tabAccent)
+                    border.width: Theme.surfaceBorderWidth
+                    border.color: Theme.surfaceControlBorderFor(tabAccent)
+                    Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: Theme.surfaceActiveFill(tabAccent)
+                    border.width: Theme.surfaceBorderWidth
+                    border.color: Theme.surfaceActiveBorder(tabAccent)
+                    opacity: index === root.current ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: Theme.surfaceHoverFor(tabAccent)
+                    opacity: ma.containsMouse && index !== root.current ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                }
 
                 RowLayout {
                     id: row
@@ -47,7 +79,7 @@ Item {
                     SvgIcon {
                         source: AppPaths.iconsDir + modelData.icon
                         size: 14
-                        tint: index === root.current ? Theme.primary : Theme.inkSurfVar
+                        tint: index === root.current ? tabAccent : Theme.inkSurfVar
                     }
 
                     AppText {

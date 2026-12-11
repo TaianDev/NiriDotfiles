@@ -29,10 +29,15 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 12
-        color: Theme.surfaceVariant
-        border.width: 1
-        border.color: Theme.outlineVariant
+        color: Theme.surfaceFillLauncher(Theme.glassAccentLauncher)
+        border.width: Theme.containerBorderWidth
+        border.color: Theme.surfaceContainerBorderLauncher(Theme.glassAccentLauncher)
         clip: true
+
+        SurfaceHighlight {
+            cornerRadius: parent.radius
+            tint: Theme.glassAccentLauncher
+        }
 
         // ── Empty state ──
         Column {
@@ -108,7 +113,7 @@ Item {
                 Layout.fillHeight: true
                 visible: root.isImage
                 radius: 8
-                color: Theme.surface
+                color: Theme.surfaceControlFillLauncher(Theme.glassAccentLauncher)
                 clip: true
 
                 Image {
@@ -130,7 +135,7 @@ Item {
                 Layout.fillHeight: true
                 visible: root.isText
                 radius: 8
-                color: Theme.surface
+                color: Theme.surfaceControlFillLauncher(Theme.glassAccentLauncher)
                 clip: true
 
                 FileView {

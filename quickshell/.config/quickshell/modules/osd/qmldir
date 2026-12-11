@@ -1,0 +1,3 @@
+module osd
+Osd 1.0 Osd.qml
+OsdLevelSlider 1.0 OsdLevelSlider.qml

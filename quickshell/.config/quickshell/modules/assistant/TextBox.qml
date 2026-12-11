@@ -10,7 +10,8 @@ Item {
     property string placeholderText: ""
     property color textColor: Theme.inkSurf
     property color placeholderColor: Theme.alpha(Theme.inkSurfVar, 0.7)
-    property color borderColor: Theme.alpha(Theme.outline, 0.35)
+    property color accent: Theme.glassAccentTranslator
+    property color borderColor: Theme.glassMode ? Theme.surfaceControlBorderAssistant(root.accent) : Theme.materialContainerBorder()
     property bool readOnly: false
     property int fontPixelSize: 14
     property bool focused: false
@@ -22,10 +23,12 @@ Item {
         id: backgroundRect
         anchors.fill: parent
         radius: 14
-        color: Theme.alpha(Theme.surfaceVariant, root.readOnly ? 0.35 : 0.6)
-        border.width: 1
+        color: Theme.surfaceControlFillAssistant(root.accent)
+        border.width: Theme.containerBorderWidth
         border.color: root.borderColor
         Behavior on border.color { ColorAnimation { duration: 150 } }
+
+        SurfaceHighlight { cornerRadius: parent.radius; strength: Theme.glassHighlight }
     }
 
     Flickable {

@@ -19,7 +19,7 @@ layout {
     center-focused-column "on-overflow"
 
     // scrolling.column_width = 0.8
-    default-column-width { proportion 0.8; }
+    default-column-width { proportion 0.5; }
 
     // Widths cycled by `switch-preset-column-width` (Super+Alt+W / Shift+W)
     preset-column-widths {

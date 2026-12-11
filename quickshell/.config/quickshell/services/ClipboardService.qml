@@ -8,7 +8,7 @@ Item {
     id: root
     visible: false
 
-    readonly property int maxEntries: 50
+    readonly property int maxEntries: SettingsService.clipboardLimit
 
     property var entries: []
     property bool loaded: false

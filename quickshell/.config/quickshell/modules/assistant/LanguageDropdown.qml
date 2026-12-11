@@ -14,6 +14,7 @@ Item {
     property int maxVisible: 8
     property int radius: 8
     property bool capsule: false
+    property color accent: Theme.glassAccentTranslator
 
     property bool open: false
 
@@ -51,12 +52,15 @@ Item {
         id: pill
         anchors.fill: parent
         radius: root.radius
-        color: root.open
-               ? Theme.alpha(Theme.primary, 0.28)
-               : (pillMa.containsMouse
-                  ? Theme.alpha(Theme.primary, 0.22)
-                  : (root.capsule ? Theme.alpha(Theme.primary, 0.10) : "transparent"))
-        Behavior on color { ColorAnimation { duration: 150 } }
+        color: root.capsule
+            ? ((root.open || pillMa.containsMouse)
+                ? Theme.dropdownHover(root.accent)
+                : Theme.dropdownFill(root.accent))
+            : "transparent"
+        border.width: root.capsule ? Theme.dropdownBorderWidth : 0
+        border.color: (root.open || pillMa.containsMouse)
+            ? root.accent
+            : Theme.dropdownBorder(root.accent)
 
         RowLayout {
             anchors.fill: parent
@@ -111,9 +115,9 @@ Item {
 
         background: Rectangle {
             radius: 12
-            color: Theme.surfaceVariant
-            border.width: 1
-            border.color: Theme.outlineVariant
+            color: Theme.dropdownFill(root.accent)
+            border.width: Theme.dropdownBorderWidth
+            border.color: Theme.dropdownBorder(root.accent)
         }
 
         contentItem: ListView {
@@ -132,7 +136,7 @@ Item {
                 height: root.itemHeight
                 radius: 8
                 color: itemMa.containsMouse
-                       ? Theme.alpha(Theme.primary, 0.12)
+                       ? Theme.dropdownHover(root.accent)
                        : "transparent"
 
                 AppText {

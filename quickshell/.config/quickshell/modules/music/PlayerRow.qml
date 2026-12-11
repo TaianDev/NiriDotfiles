@@ -38,8 +38,15 @@ RowLayout {
         Layout.preferredWidth: root.hasPlayers ? 20 : 0
         Layout.preferredHeight: 20
         visible: root.hasPlayers
-        opacity: prevMa.containsMouse ? 0.6 : 0.85
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 6
+            color: prevMa.containsMouse
+                ? Theme.alpha(Theme.inkSurf, 0.10)
+                : "transparent"
+            Behavior on color { ColorAnimation { duration: 120 } }
+        }
 
         Image {
             anchors.centerIn: parent
@@ -48,6 +55,8 @@ RowLayout {
             rotation: -90
             fillMode: Image.PreserveAspectFit
             cache: true
+            opacity: prevMa.containsMouse ? 1.0 : 0.85
+            Behavior on opacity { NumberAnimation { duration: 120 } }
             layer.enabled: true
             layer.effect: ColorOverlay { color: Theme.onBackgroundMuted }
         }
@@ -111,8 +120,15 @@ RowLayout {
         Layout.preferredWidth: root.hasPlayers ? 20 : 0
         Layout.preferredHeight: 20
         visible: root.hasPlayers
-        opacity: nextMa.containsMouse ? 0.6 : 0.85
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 6
+            color: nextMa.containsMouse
+                ? Theme.alpha(Theme.inkSurf, 0.10)
+                : "transparent"
+            Behavior on color { ColorAnimation { duration: 120 } }
+        }
 
         Image {
             anchors.centerIn: parent
@@ -121,6 +137,8 @@ RowLayout {
             rotation: 90
             fillMode: Image.PreserveAspectFit
             cache: true
+            opacity: nextMa.containsMouse ? 1.0 : 0.85
+            Behavior on opacity { NumberAnimation { duration: 120 } }
             layer.enabled: true
             layer.effect: ColorOverlay { color: Theme.onBackgroundMuted }
         }

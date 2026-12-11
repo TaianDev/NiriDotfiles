@@ -87,7 +87,7 @@ ColumnLayout {
 
         AppText {
             text: "‹ Back"
-            color: Theme.primary
+            color: Theme.softPrimary
             font.pixelSize: 12
             font.bold: true
             MouseArea {
@@ -130,7 +130,7 @@ ColumnLayout {
                         anchors.fill: parent
                         radius: 8
                         color: rowMa.containsMouse
-                               ? Theme.alpha(Theme.inkSurf, 0.08)
+                               ? Theme.hoverLayer()
                                : "transparent"
                         visible: !modelData.isSeparator
 

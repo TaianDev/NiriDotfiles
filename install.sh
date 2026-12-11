@@ -12,14 +12,14 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PACKAGES=(niri quickshell wlogout matugen kitty gtk-3.0 gtk-4.0 fastfetch zsh wallpapers)
+PACKAGES=(niri quickshell wlogout matugen kitty gtk-3.0 gtk-4.0 fastfetch zsh wallpapers spicetify clipse)
 
 # Essential packages. "a|b" means: try "a", then "b".
 ESSENTIAL=(
   niri quickshell kitty wlogout jq gettext gettext-envsubst curl unzip stow git
   matugen "python3-pywal|pywal" adw-gtk3-theme papirus-icon-theme google-noto-emoji-fonts
-  awww swayosd wlsunset swayidle hyprpolkitagent wl-clipboard
-  pipewire pipewire-pulseaudio wireplumber pulseaudio-utils sound-theme-freedesktop
+  awww swayosd wlsunset swayidle hyprpolkitagent wl-clipboard clipse
+  pipewire pipewire-pulseaudio wireplumber pipewire-utils pulseaudio-utils sound-theme-freedesktop
   brightnessctl playerctl
   NetworkManager bluez util-linux procps-ng psmisc dbus-tools flatpak
   gnome-keyring xdg-desktop-portal-gtk xdg-desktop-portal-gnome

@@ -5,3 +5,12 @@ ScrollingText 1.0 ScrollingText.qml
 PillBase 1.0 PillBase.qml
 SectionTitle 1.0 SectionTitle.qml
 MiniComboBox 1.0 MiniComboBox.qml
+SettingRow 1.0 SettingRow.qml
+SettingToggle 1.0 SettingToggle.qml
+SettingText 1.0 SettingText.qml
+SettingGroup 1.0 SettingGroup.qml
+SettingButton 1.0 SettingButton.qml
+SettingLink 1.0 SettingLink.qml
+KeybindRow 1.0 KeybindRow.qml
+GlassHighlight 1.0 GlassHighlight.qml
+SurfaceHighlight 1.0 SurfaceHighlight.qml

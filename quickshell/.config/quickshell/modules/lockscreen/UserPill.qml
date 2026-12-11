@@ -214,7 +214,7 @@ Item {
                             Layout.preferredWidth: 16
                             Layout.preferredHeight: 16
                             Layout.alignment: Qt.AlignVCenter
-                            source: root.iconsPath + (root.wifiSsid !== "" ? "wifi-full.svg" : "no-wifi.svg")
+                            source: root.iconsPath + (root.wifiSsid !== "" ? "wifi-full1.svg" : "no-wifi.svg")
                             sourceSize.width: 16
                             sourceSize.height: 16
                             fillMode: Image.PreserveAspectFit

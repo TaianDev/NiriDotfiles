@@ -58,37 +58,57 @@ There is no automated unit/integration test suite in this repository.
 Treat “running the shell” as the primary test.
 
 Recommended manual checks after UI changes:
-- Open/close the launcher (Apps / Wallpapers / Web modes) and popups.
+- Open/close the launcher (Apps / Wallpapers / Web / Clipboard / Emoji modes)
+  and popups.
 - Verify animations (Behaviors) still trigger.
 - Check for null-safety issues when services are not ready.
 
 ## Project Structure
 
 - `shell.qml`: `ShellRoot` that loads `ThemeLoader`, one `Bar` per screen
-  (`Variants` over `Quickshell.screens`) and a single `UnifiedLauncher`.
+  (`Variants` over `Quickshell.screens`), one `Osd` per screen, and a single
+  `UnifiedLauncher`.
 - `modules/`: UI modules
   - `bar/` (Bar + `widgets/`: pills, logo, resource meters)
-  - `launcher/` (UnifiedLauncher, AppsView, WebView, WallpaperGrid)
-  - `notifications/`, `network/`, `date/`, `music/`, `tray/`, `assistant/`
-  - `focused-window/`
+  - `launcher/` (UnifiedLauncher, AppsView, WebView, WallpaperGrid, EmojiView,
+    ClipboardView/ClipboardPreview)
+  - `hub/` (HubMenu + HomeSection/DateSection/TaskSection/SettingsSection,
+    QuickSettings, CaffeineModeRow, M3/Vertical level sliders)
+  - `music/` (MusicWidget pill + MusicMenu with MediaTab/AudioProfilesTab/
+    NowPlayingCard, cava backdrop)
+  - `network/` (NetworkPill + NetworkMenu with WifiTab/BluetoothTab/VpnTab)
+  - `notifications/` (panel, toasts, PopupOutsideCatcher), `date/`, `tray/`,
+    `assistant/`, `theme/`, `focused-window/`
+  - `osd/` (Osd + OsdLevelSlider; built-in volume/brightness/media OSD that
+    replaces swayosd)
+  - `power/` (PowerPanel; lock/logout/suspend/reboot via SessionService)
   - `lockscreen/`: a **separate** Quickshell config (`shell.qml` + `qmldir`)
     with its own `Theme` singleton (`LockTheme.qml`). It is launched by
     `scripts/session-lock.sh` and is not part of the main shell root.
-- `components/`: reusable UI (`SvgIcon`, `PillBase`, `ScrollingText`, `shell/*`).
+- `components/`: reusable UI (`SvgIcon`, `PillBase`, `ScrollingText`,
+  `Setting*` rows/toggles/groups, `KeybindRow`, `GlassHighlight`,
+  `SurfaceHighlight`, `shell/*` including `MorphMenu` and `RightMorphPanel`).
 - `services/`: stateful integrations (`NiriData`, `AudioService`,
-  `NetworkStatusService`, `SystemMonitorService`, `SessionService`, etc.).
+  `AudioBackend` (PipeWire `pw-dump`/`wpctl`), `NetworkStatusService`,
+  `NetworkBackend`, `VpnBackend` (WireGuard via `nmcli`),
+  `SystemMonitorService`, `SessionService`, `SettingsService`,
+  `CaffeineService`, `OsdService`, etc.).
 - `core/`: singletons and loaders (`Theme` → `ThemeManager.qml`, `AppPaths`,
   `ThemeLoader`).
-- `utils/`: helper singletons (`ColorUtils`, `TimeUtils`, `IconResolver`, `Fuzzy`).
-- `scripts/`: shell helpers (`apply_wallpaper.sh`, `session-lock.sh`,
-  `network_status.sh`, `sysmon.sh`).
-- `assets/`: icons and images.
+- `utils/`: helper singletons (`ColorUtils`, `TimeUtils`, `IconResolver`,
+  `Fuzzy`, `AudioParser.js`).
+- `scripts/`: shell helpers (`apply_wallpaper.sh`, `clipboard-record.sh`,
+  `network_status.sh`, `screenshot.sh`, `session-lock.sh`).
+- `assets/`: icons and images (`emoji.json` powers the launcher emoji picker).
 
 Repo notes:
 - Generated files (matugen outputs) are gitignored: `colors.css`, `gtk.css`,
-  `niri/colors.kdl`, `swayosd/style.css`. `Theme.qml` is also generated but lives
-  outside the repo, at `~/.local/state/quickshell/Theme.qml`.
-- Runtime state is gitignored: `alarms.json`, `notes.json`, `launcher_usage.json`.
+  `niri/colors.kdl`. `Theme.qml` is also generated but lives outside the repo,
+  at `~/.local/state/quickshell/Theme.qml`. The wlogout, Spicetify and
+  swayosd templates exist but are commented out in `matugen/config.toml`.
+- Runtime state is gitignored: `alarms.json`, `notes.json`,
+  `launcher_usage.json`, `wallpaper.json`, `settings.json`, `idle.conf`,
+  `caffeine.conf`.
 - `AppPaths` resolves `$HOME` at runtime; never hardcode `/home/<user>`.
 
 ## Code Style Guidelines
@@ -148,6 +168,11 @@ Sort `import ...` lines alphabetically.
 - The `Theme` singleton lives in `core/ThemeManager.qml` and exposes **flat**
   color properties (`Theme.primary`, `Theme.inkSurf`, `Theme.outline`,
   `Theme.alpha(...)`). There is no `Theme.color.*` / `Config` / `GlobalStates`.
+- The generated `Theme.qml` also carries Material 3 surface tokens
+  (`surfaceContainer*`, `surfaceDim/Bright`, `surfaceTint`, `scrim`,
+  `inverse*`). `ThemeManager` derives mode-aware colors from them
+  (`isLight`, `panelShade`); keep templates and consumers in sync when adding
+  new tokens.
 - `ThemeLoader` parses the matugen-generated `Theme.qml` (at
   `~/.local/state/quickshell/Theme.qml`) and calls
   `Theme.applyFromParsed(colors)`. Keep the property names in
@@ -165,6 +190,8 @@ When using `Quickshell.Io.Process`:
 - Treat user-provided values carefully (avoid injection via string concatenation).
 - Session actions (lock/logout/suspend/poweroff) go through `SessionService`.
   Locking always uses `scripts/session-lock.sh` (single direct invocation).
+- Volume/mic/brightness/media OSD actions go through `OsdService` (exposed as
+  the `osd` IPC target used by the niri hardware keys).
 
 ## Git / Hygiene (Agent Expectations)
 

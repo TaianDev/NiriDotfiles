@@ -1,0 +1,402 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Spotify — Matugen Pastel (light profile)
+   ──────────────────────────────────────────────────────────────────────────
+   The palette comes from Matugen through Spicetify (color.ini →
+   --spice-* / --spice-rgb-*), so the whole client follows the wallpaper.
+
+   This profile intentionally avoids `backdrop-filter` and infinite
+   animations: colours, radii, borders and soft shadows only (near-zero
+   resource cost). A "full" glass variant is left commented at the bottom.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+    --pastel-radius-sm: 8px;
+    --pastel-radius: 12px;
+    --pastel-radius-lg: 18px;
+
+    --pastel-line: rgba(var(--spice-rgb-text), 0.07);
+    --pastel-line-strong: rgba(var(--spice-rgb-text), 0.12);
+    --pastel-tint: rgba(var(--spice-rgb-button), 0.10);
+    --pastel-tint-strong: rgba(var(--spice-rgb-button), 0.18);
+    --pastel-glow: rgba(var(--spice-rgb-button), 0.25);
+    --pastel-surface: rgba(var(--spice-rgb-card), 0.82);
+    --pastel-surface-strong: rgba(var(--spice-rgb-card), 1);
+    --pastel-shadow: 0 14px 34px rgba(var(--spice-rgb-shadow), 0.45);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   1. Encore design tokens
+   Spotify renders almost everything with these tokens. Overriding them here
+   themes the entire client consistently (cards, menus, inputs, modals…).
+   ────────────────────────────────────────────────────────────────────────── */
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+    --background-base: var(--spice-main) !important;
+    --background-highlight: var(--spice-main-elevated, var(--spice-card)) !important;
+    --background-press: var(--spice-main-elevated, var(--spice-card)) !important;
+    --background-elevated-base: var(--spice-card) !important;
+    --background-elevated-highlight: var(--spice-highlight, var(--spice-card)) !important;
+    --background-elevated-press: var(--spice-highlight-elevated, var(--spice-card)) !important;
+    --background-tinted-base: var(--pastel-tint) !important;
+    --background-tinted-highlight: var(--pastel-tint-strong) !important;
+    --background-tinted-press: var(--pastel-tint-strong) !important;
+
+    --text-base: var(--spice-text) !important;
+    --text-subdued: var(--spice-subtext) !important;
+    --text-bright-accent: var(--spice-button) !important;
+
+    --essential-base: var(--spice-text) !important;
+    --essential-subdued: var(--spice-button-disabled) !important;
+    --essential-bright-accent: var(--spice-button) !important;
+
+    --decorative-base: var(--spice-text) !important;
+    --decorative-subdued: var(--spice-misc) !important;
+
+    --encore-corner-radius-base: var(--pastel-radius-sm) !important;
+    --encore-corner-radius-larger-2: var(--pastel-radius) !important;
+}
+
+/* "Inverted" pieces (active chips, primary/play buttons) are light by design.
+   Turn them into pastel accent surfaces with dark content. */
+.encore-inverted-light-set {
+    --background-base: var(--spice-button) !important;
+    --background-highlight: var(--spice-button-active) !important;
+    --text-base: var(--spice-main) !important;
+    --essential-base: var(--spice-main) !important;
+    --essential-bright-accent: var(--spice-button) !important;
+    --decorative-base: var(--spice-main) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   2. Base surfaces
+   ────────────────────────────────────────────────────────────────────────── */
+body,
+.Root,
+.Root__main-view,
+.main-view-container,
+.main-view-container__scroll-node,
+.Root__nav-bar {
+    background-color: var(--spice-main) !important;
+}
+
+/* Soft pastel halo at the top of the main view (static gradient, no blur). */
+.Root__main-view {
+    background-image: radial-gradient(1100px 380px at 50% -220px,
+        var(--pastel-glow), transparent 70%) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   3. Top bar / global nav
+   ────────────────────────────────────────────────────────────────────────── */
+.Root__globalNav {
+    background: var(--spice-main) !important;
+    box-shadow: inset 0 -1px 0 var(--pastel-line) !important;
+}
+
+.main-globalNav-navLink {
+    color: var(--spice-subtext) !important;
+    border-radius: 999px !important;
+    padding: 6px 12px !important;
+    transition: color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.main-globalNav-navLink:hover {
+    color: var(--spice-text) !important;
+    background-color: var(--pastel-tint) !important;
+}
+
+.main-globalNav-navLinkActive {
+    color: var(--spice-text) !important;
+    background-color: var(--pastel-tint-strong) !important;
+}
+
+.main-globalNav-searchInputWrapper {
+    border-radius: var(--pastel-radius-sm) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   4. Left sidebar / Your Library
+   ────────────────────────────────────────────────────────────────────────── */
+.Root__nav-bar {
+    background-color: var(--spice-sidebar) !important;
+    border-right: 1px solid var(--pastel-line) !important;
+}
+
+.main-yourLibraryX-library,
+.main-yourLibraryX-libraryContainer {
+    background-color: transparent !important;
+}
+
+.main-yourLibraryX-headerContent {
+    color: var(--spice-subtext) !important;
+}
+
+.main-yourLibraryX-entryPoints,
+.main-yourLibraryX-filterArea {
+    border-bottom: 1px solid var(--pastel-line) !important;
+}
+
+.main-rootlist-rootlistItemLink {
+    border-radius: var(--pastel-radius-sm) !important;
+    color: var(--spice-subtext) !important;
+    transition: color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.main-rootlist-rootlistItemLink:hover {
+    color: var(--spice-text) !important;
+    background-color: var(--pastel-tint) !important;
+}
+
+.main-rootlist-rootlistItemLinkActive,
+.main-rootlist-rootlistItemLink[aria-current="true"] {
+    color: var(--spice-text) !important;
+    background-color: var(--pastel-tint-strong) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   5. Cards (home, search, browse)
+   ────────────────────────────────────────────────────────────────────────── */
+.main-card-card {
+    background-color: var(--pastel-surface) !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--pastel-radius) !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.main-card-card:hover {
+    background-color: var(--pastel-surface-strong) !important;
+    border-color: var(--pastel-glow) !important;
+}
+
+.main-card-imageContainer,
+.main-card-imageContainerOld,
+.main-cardImage-imageWrapper {
+    border-radius: var(--pastel-radius-sm) !important;
+    overflow: hidden !important;
+}
+
+.main-card-cardTitle {
+    color: var(--spice-text) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   6. Entity header / action bar
+   ────────────────────────────────────────────────────────────────────────── */
+.main-entityHeader-backgroundColor {
+    background-color: transparent !important;
+    background-image: linear-gradient(180deg,
+        rgba(var(--spice-rgb-button), 0.20), transparent 78%) !important;
+}
+
+.main-actionBarBackground-background {
+    background-color: transparent !important;
+    background-image: linear-gradient(180deg,
+        rgba(var(--spice-rgb-button), 0.18), transparent) !important;
+}
+
+.main-actionBar-ActionBar {
+    border-bottom: 1px solid var(--pastel-line) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   7. Track list
+   ────────────────────────────────────────────────────────────────────────── */
+.main-trackList-trackListHeader {
+    color: var(--spice-subtext) !important;
+    border-bottom: 1px solid var(--pastel-line) !important;
+}
+
+.main-trackList-trackListRow {
+    border-radius: var(--pastel-radius-sm) !important;
+    transition: background-color 0.12s ease !important;
+}
+
+.main-trackList-trackListRow:hover,
+.main-trackList-trackListRow:focus-within {
+    background-color: var(--pastel-tint) !important;
+}
+
+.main-trackList-trackListRow[aria-selected="true"],
+.main-trackList-selected {
+    background-color: var(--pastel-tint-strong) !important;
+}
+
+.main-trackList-rowMainContentTitle {
+    color: var(--spice-text) !important;
+}
+
+.main-trackList-rowMainContentSubTitle {
+    color: var(--spice-subtext) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   8. Now playing bar
+   ────────────────────────────────────────────────────────────────────────── */
+.Root__now-playing-bar {
+    background-color: var(--spice-player) !important;
+    border-top: 1px solid var(--pastel-line) !important;
+}
+
+.main-nowPlayingBar-nowPlayingBar,
+.main-nowPlayingBar-container {
+    background-color: transparent !important;
+}
+
+.main-nowPlayingWidget-coverArt {
+    border-radius: var(--pastel-radius-sm) !important;
+    box-shadow: 0 4px 14px rgba(var(--spice-rgb-shadow), 0.35) !important;
+}
+
+/* Play button: soft pastel accent with a subtle glow. */
+.main-playButton-PlayButton button {
+    background-color: var(--spice-button) !important;
+    color: var(--spice-main) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 4px 16px var(--pastel-glow) !important;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.main-playButton-PlayButton button:hover {
+    background-color: var(--spice-button-active) !important;
+    box-shadow: 0 0 0 4px var(--pastel-tint), 0 4px 18px var(--pastel-glow) !important;
+}
+
+.main-playButton-PlayButton svg {
+    color: var(--spice-main) !important;
+}
+
+/* Progress + volume */
+.x-progressBar-sliderArea {
+    --fg-color: var(--spice-button) !important;
+}
+
+.x-progressBar-progressBarBg {
+    background-color: rgba(var(--spice-rgb-text), 0.12) !important;
+    border-radius: 999px !important;
+}
+
+.x-progressBar-fillColor {
+    background-color: var(--spice-button) !important;
+    border-radius: 999px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   9. Menus, popovers and inputs
+   ────────────────────────────────────────────────────────────────────────── */
+.main-contextMenu-menu {
+    background-color: var(--spice-card) !important;
+    border: 1px solid var(--pastel-line) !important;
+    border-radius: var(--pastel-radius) !important;
+    box-shadow: var(--pastel-shadow) !important;
+    padding: 4px !important;
+}
+
+.main-contextMenu-menuItemButton {
+    border-radius: var(--pastel-radius-sm) !important;
+    color: var(--spice-text) !important;
+}
+
+.main-contextMenu-menuItemButton:hover {
+    background-color: var(--pastel-tint-strong) !important;
+}
+
+.main-contextMenu-menuItemButton[aria-checked="true"] {
+    color: var(--spice-button) !important;
+}
+
+.x-searchInput-searchInputInput {
+    background-color: var(--pastel-surface) !important;
+    color: var(--spice-text) !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--pastel-radius-sm) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.x-searchInput-searchInputInput:focus {
+    border-color: var(--spice-button) !important;
+    box-shadow: 0 0 0 3px var(--pastel-tint) !important;
+}
+
+/* Generic buttons: keep geometry, soften the interaction. */
+button {
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   10. Modals, snackbars, connect bar
+   ────────────────────────────────────────────────────────────────────────── */
+.main-playlistEditDetailsModal-container {
+    background-color: var(--spice-card) !important;
+    border: 1px solid var(--pastel-line) !important;
+    border-radius: var(--pastel-radius-lg) !important;
+    box-shadow: var(--pastel-shadow) !important;
+}
+
+.e-10451-snackbar {
+    background-color: var(--spice-card) !important;
+    border: 1px solid var(--pastel-line) !important;
+    border-radius: var(--pastel-radius) !important;
+    box-shadow: var(--pastel-shadow) !important;
+}
+
+.main-connectBar-connectBar {
+    background-color: var(--spice-card) !important;
+    border-top: 1px solid var(--pastel-line) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   11. Scrollbars
+   Spotify uses OverlayScrollbars (os-*), not native webkit ones.
+   ────────────────────────────────────────────────────────────────────────── */
+.os-scrollbar-vertical {
+    width: 10px !important;
+}
+
+.os-scrollbar-horizontal {
+    height: 10px !important;
+}
+
+.os-scrollbar-track {
+    background: transparent !important;
+}
+
+.os-scrollbar-handle {
+    background-color: rgba(var(--spice-rgb-button), 0.28) !important;
+    border-radius: 999px !important;
+    transition: background-color 0.15s ease !important;
+}
+
+.os-scrollbar-handle:hover,
+.os-scrollbar-handle.active {
+    background-color: rgba(var(--spice-rgb-button), 0.52) !important;
+}
+
+/* Fallback for any native scroll area. */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(var(--spice-rgb-button), 0.28);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(var(--spice-rgb-button), 0.48);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   FULL PROFILE (optional): add glass blur. Costs a little GPU.
+   Uncomment if you ever want the heavier look.
+
+   .Root__globalNav,
+   .Root__now-playing-bar {
+       background-color: rgba(var(--spice-rgb-main), 0.72) !important;
+       backdrop-filter: blur(18px) saturate(1.2) !important;
+   }
+   ────────────────────────────────────────────────────────────────────────── */

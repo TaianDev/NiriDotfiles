@@ -10,6 +10,9 @@ Item {
     property string iconsPath: Qt.resolvedUrl("../../assets/icons/")
     property real rxSpeed: 0
     property real txSpeed: 0
+    // The transfer-speed block is not instantiated from the bar (see NetworkPill);
+    // keep it available here so it can be re-enabled from one place.
+    property bool showSpeed: false
 
     function formatSpeed(bps) {
         if (bps < 1024)    return Math.round(bps) + "B/s"
@@ -41,9 +44,9 @@ Item {
     readonly property string icon: {
         if (!enabled)         return iconsPath + "no-wifi.svg"
         if (!connected)       return iconsPath + "wifi-none.svg"
-        if (strength >= 0.66) return iconsPath + "wifi-full.svg"
-        if (strength >= 0.33) return iconsPath + "wifi-medium.svg"
-        return iconsPath + "wifi-low.svg"
+        if (strength >= 0.66) return iconsPath + "wifi-full1.svg"
+        if (strength >= 0.33) return iconsPath + "wifi-medium2.svg"
+        return iconsPath + "wifi-low1.svg"
     }
 
     implicitWidth:  row.implicitWidth
@@ -56,16 +59,28 @@ Item {
         anchors.fill: parent
         spacing: 5
 
-        SvgIcon { source: root.icon; size: 13; tint: Theme.secondary }
+        SvgIcon { source: root.icon; size: 13; tint: Theme.softSecondary }
 
-        ScrollingText {
-            text: root.connected ? root.ssid
-                : (root.enabled ? "No network" : "WiFi Off")
-            Layout.preferredWidth: 52
-            maxWidth: 52
-            fontSize: 11
-            color: root.connected ? Theme.secondary : Theme.alpha(Theme.secondary, 0.7)
+        // Privacy: never show the SSID in the bar pill, just the state.
+        AppText {
+            text: root.connected ? "Connected"
+                : (root.enabled ? "Disconnected" : "Off")
+            Layout.preferredWidth: implicitWidth
+            horizontalAlignment: Text.AlignHCenter
+            color: root.connected ? Theme.softSecondary
+                : Theme.alpha(Theme.softSecondary, 0.7)
+            font.pixelSize: 11
         }
+
+        Loader {
+            Layout.alignment: Qt.AlignVCenter
+            active: root.showSpeed
+            sourceComponent: speedComponent
+        }
+    }
+
+    Component {
+        id: speedComponent
 
         Row {
             spacing: 8
@@ -75,13 +90,13 @@ Item {
                 spacing: 10
                 SvgIcon {
                     source: root.iconsPath + "receive.svg"
-                    size: 10; tint: Theme.primary
+                    size: 10; tint: Theme.softPrimary
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 AppText {
                     width: 38
                     text:  root.formatSpeed(root.rxSpeed)
-                    color: Theme.primary
+                    color: Theme.softPrimary
                     font.pixelSize: 10
                     horizontalAlignment: Text.AlignRight
                 }
@@ -91,13 +106,13 @@ Item {
                 spacing: 10
                 SvgIcon {
                     source: root.iconsPath + "transmit.svg"
-                    size: 10; tint: Theme.secondary
+                    size: 10; tint: Theme.softSecondary
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 AppText {
                     width: 38
                     text:  root.formatSpeed(root.txSpeed)
-                    color: Theme.secondary
+                    color: Theme.softSecondary
                     font.pixelSize: 10
                     horizontalAlignment: Text.AlignRight
                 }

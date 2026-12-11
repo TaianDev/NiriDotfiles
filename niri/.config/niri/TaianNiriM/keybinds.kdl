@@ -18,11 +18,14 @@ binds {
     // ========================================================================
     Super+Shift+R { spawn-sh "qs ipc call launcher toggle wallpapers"; }
     Super+R { spawn-sh "qs ipc call launcher toggle apps"; }
-   Super+N { spawn-sh "qs ipc call notifications_panel toggle"; }
+    Super+N { spawn-sh "qs ipc call notifications_panel toggle"; }
     Super+A { spawn-sh "qs ipc call hub toggle home"; }
     Super+S { spawn-sh "qs ipc call hub toggle date"; }
     Super+D { spawn-sh "qs ipc call hub toggle tasks"; }
+    Super+Comma { spawn-sh "qs ipc call hub toggle settings"; }
     Super+T { spawn-sh "qs ipc call assistant_panel toggle"; }
+    Super+P { spawn-sh "qs ipc call music_menu toggle"; }
+    Super+O { spawn-sh "qs ipc call network_menu toggle"; }
     Super+Shift+T { spawn-sh "qs ipc call assistant_translate translate \"$(wl-paste --primary)\""; }
     // niri native overview (replaces `qs ipc -c overview call overview toggle`)
     Super+Tab { toggle-overview; }
@@ -67,10 +70,10 @@ binds {
     // Window Resizing
     // Hyprland: relative resize x/y +-20. In niri the width belongs to the
     // column and the height to the window. Accepts pixel values ("+20"/"-20").
-    Super+Shift+Up { set-window-height "+20"; }
-    Super+Shift+Down { set-window-height "-20"; }
-    Super+Shift+Left { set-column-width "-20"; }
-    Super+Shift+Right { set-column-width "+20"; }
+    Super+Shift+Up { set-window-height "-40"; }
+    Super+Shift+Down { set-window-height "+40"; }
+    Super+Shift+Left { set-column-width "-40"; }
+    Super+Shift+Right { set-column-width "+40"; }
 
     // ========================================================================
     // Layout (Super+Alt modifier)
@@ -149,17 +152,17 @@ binds {
     // Hardware, Media, & Display Controls
     // ========================================================================
     // Audio Controls
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; }
-    XF86AudioMute allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; }
-    XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
-    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
-    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
-    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "volumeUp"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "volumeDown"; }
+    XF86AudioMute allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "volumeMute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "micMute"; }
+    XF86AudioPlay allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "mediaPlayPause"; }
+    XF86AudioNext allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "mediaNext"; }
+    XF86AudioPrev allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "mediaPrevious"; }
 
     // Brightness Controls
-    XF86MonBrightnessUp allow-when-locked=true { spawn "swayosd-client" "--brightness" "+5"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "brightnessUp"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "quickshell" "ipc" "call" "osd" "brightnessDown"; }
 
     // ========================================================================
     // Screenshots (native niri actions; hyprshot does not work on niri)
@@ -173,7 +176,7 @@ binds {
     // ========================================================================
     // System Utilities & Applications
     // ========================================================================
-    Super+M { spawn-sh "~/.config/wlogout/launcher.sh"; }
+    Super+M { spawn-sh "qs ipc call power_menu toggle"; }
     Super+Shift+M { quit; }
     Super+E { spawn "nemo"; }
     Super+Shift+E { spawn "flatpak" "run" "app.zen_browser.zen"; }

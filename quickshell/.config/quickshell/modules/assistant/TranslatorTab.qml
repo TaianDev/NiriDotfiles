@@ -131,6 +131,7 @@ Item {
                 id: sourceDrop
                 Layout.fillWidth: true
                 capsule: true
+                accent: Theme.glassAccentTranslateSource
                 currentCode: TranslationService.sourceLang
                 entries: root.sourceEntries
                 onSelected: (code, name) => root.onSourceSelected(code, name)
@@ -148,9 +149,13 @@ Item {
                     }
                 }
                 color: swapMa.containsMouse
-                       ? Theme.alpha(Theme.outlineVariant, 0.85)
-                       : Theme.alpha(Theme.surfaceVariant, 0.6)
+                       ? Theme.surfaceHoverAssistant(Theme.glassAccentTranslator)
+                       : Theme.surfaceControlFillAssistant(Theme.glassAccentTranslator)
+                border.width: Theme.surfaceBorderWidth
+                border.color: Theme.surfaceControlBorderAssistant(Theme.glassAccentTranslator)
                 Behavior on color { ColorAnimation { duration: 150 } }
+
+                SurfaceHighlight { cornerRadius: parent.radius; strength: Theme.glassHighlight }
 
                 AppText {
                     anchors.centerIn: parent
@@ -173,6 +178,7 @@ Item {
                 id: targetDrop
                 Layout.fillWidth: true
                 capsule: true
+                accent: Theme.glassAccentTranslateTarget
                 currentCode: TranslationService.targetLang
                 entries: root.targetEntries
                 onSelected: (code, name) => root.onTargetSelected(code, name)
@@ -187,11 +193,13 @@ Item {
 
             IconButton {
                 iconSource: AppPaths.iconsDir + "trash.svg"
+                tooltip: "Clear input"
                 onClicked: root.cleanInput()
             }
 
             IconButton {
                 iconSource: AppPaths.iconsDir + "clipboard-arrowdown.svg"
+                tooltip: "Paste from clipboard"
                 onClicked: root.pasteClip()
             }
 
@@ -200,7 +208,11 @@ Item {
                 Layout.preferredHeight: 32
                 Layout.preferredWidth: engineCapsule.implicitWidth + 24
                 radius: 8
-                color: Theme.alpha(Theme.secondaryContainer, 0.55)
+                color: Theme.surfaceControlFillAssistant(Theme.glassAccentTranslator)
+                border.width: Theme.surfaceBorderWidth
+                border.color: Theme.surfaceControlBorderAssistant(Theme.glassAccentTranslator)
+
+                SurfaceHighlight { cornerRadius: parent.radius; strength: Theme.glassHighlight }
 
                 RowLayout {
                     id: engineCapsule
@@ -209,7 +221,7 @@ Item {
 
                     AppText {
                         text: "Engine"
-                        color: Theme.secondary
+                        color: Theme.softSecondary
                         font.pixelSize: 12
                         font.weight: Font.Medium
                     }
@@ -255,11 +267,15 @@ Item {
 
             IconButton {
                 iconSource: AppPaths.iconsDir + "clipboard-attachment.svg"
+                tooltip: "Copy translation"
+                tooltipAlignRight: true
                 onClicked: root.copyClip()
             }
 
             IconButton {
                 iconSource: AppPaths.iconsDir + "screenshot.svg"
+                tooltip: "Image translation (coming soon)"
+                tooltipAlignRight: true
                 onClicked: root.showToast(AppPaths.iconsDir + "screenshot.svg", "Image translation coming soon")
             }
 
@@ -277,7 +293,8 @@ Item {
                 anchors.fill: parent
                 placeholderText: "Type to translate…"
                 text: TranslationService.input
-                borderColor: inputBox.focused ? Theme.primary : Theme.alpha(Theme.outline, 0.35)
+                accent: Theme.glassAccentTranslateSource
+                borderColor: inputBox.focused ? inputBox.accent : (Theme.glassMode ? Theme.surfaceControlBorderAssistant(inputBox.accent) : Theme.materialContainerBorder())
 
                 onTextEdited: (t) => {
                     TranslationService.input = t
@@ -353,6 +370,7 @@ Item {
                 anchors.fill: parent
                 readOnly: true
                 placeholderText: "Translation will appear here"
+                accent: Theme.glassAccentTranslateTarget
                 text: TranslationService.error !== ""
                       ? TranslationService.error
                       : TranslationService.output
@@ -383,7 +401,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         source: AppPaths.iconsDir + "refresh.svg"
                         size: 26
-                        tint: Theme.primary
+                        tint: Theme.softPrimary
                         RotationAnimation on rotation {
                             running: TranslationService.busy
                             from: 0
@@ -395,7 +413,7 @@ Item {
 
                     AppText {
                         text: "Translating…"
-                        color: Theme.primary
+                        color: Theme.softPrimary
                         font.pixelSize: 12
                         font.weight: Font.Medium
                         anchors.horizontalCenter: parent.horizontalCenter

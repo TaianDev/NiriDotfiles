@@ -8,7 +8,7 @@ Rectangle {
     width: 154
     height: 44
     radius: 12
-    color: Theme.alpha(Theme.surfaceVariant, 0.85)
+    color: Theme.glassMode ? Theme.surfaceOverlay(Theme.surfaceVariant, 0.85) : Theme.surfaceContainerHigh
 
     property string iconText: ""
     property string iconSource: ""
@@ -47,7 +47,7 @@ Rectangle {
             width: 36
             height: 20
             radius: 10
-            color: root.isToggled ? root.activeColor : Theme.alpha(Theme.outline, 1)
+            color: root.isToggled ? root.activeColor : Theme.outline
             Rectangle {
                 width: 16
                 height: 16

@@ -1,6 +1,10 @@
 module music
 MusicWidget 1.0 MusicWidget.qml
-MusicSection 1.0 MusicSection.qml
+MusicMenu 1.0 MusicMenu.qml
+MusicTabs 1.0 MusicTabs.qml
+MediaTab 1.0 MediaTab.qml
+NowPlayingCard 1.0 NowPlayingCard.qml
+AudioProfilesTab 1.0 AudioProfilesTab.qml
 PlainCava 1.0 PlainCava.qml
 FlatSlider 1.0 FlatSlider.qml
 VolumePill 1.0 VolumePill.qml

@@ -38,6 +38,12 @@ Item {
             usageFile.setText(JSON.stringify(root.counts))
     }
 
+    function clear() {
+        root.counts = ({})
+        if (root.storePath !== "")
+            usageFile.setText("{}")
+    }
+
     FileView {
         id: usageFile
         path: root.storePath

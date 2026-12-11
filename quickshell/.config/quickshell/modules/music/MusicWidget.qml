@@ -26,58 +26,51 @@ PillBase {
     readonly property string trackArtist: player?.trackArtist ?? ""
     readonly property bool   playing:     player?.isPlaying   ?? false
 
-    // ════════════════════════════════════════════════════════════
-    // GLOBAL ARTWORK CACHE
-    // Watches ALL players at all times, not just the active one.
-    // Key: playerName (stable per session, does not change per track)
-    // Value: last non-empty artUrl seen for that player
-    // ════════════════════════════════════════════════════════════
-    property var artCache: ({})
-
-    // Dynamic watchers — one per player in the list
-    Repeater {
-        model: root.playerList
-
-        Item {
-            required property var modelData
-            readonly property string pkey: modelData.playerName
-                ?? modelData.identity ?? "unknown"
-
-            readonly property string watchedArtUrl: modelData.trackArtUrl ?? ""
-
-            onWatchedArtUrlChanged: {
-                if (watchedArtUrl !== "") {
-                    const updated = Object.assign({}, root.artCache)
-                    updated[pkey] = watchedArtUrl
-                    root.artCache = updated
-                }
-            }
-
-            Component.onCompleted: {
-                if (watchedArtUrl !== "") {
-                    const updated = Object.assign({}, root.artCache)
-                    updated[pkey] = watchedArtUrl
-                    root.artCache = updated
-                }
-            }
-        }
+    // ── Título de la píldora: "artista — canción" ──
+    readonly property string pillTitle: {
+        if (root.player === null)
+            return "No music :("
+        const t = root.trackTitle
+        const a = root.trackArtist
+        if (a !== "" && t !== "")
+            return a + " \u2014 " + t
+        if (t !== "")
+            return t
+        if (a !== "")
+            return a
+        return "Unknown"
     }
 
-    readonly property string activePkey: player?.playerName
-        ?? player?.identity ?? "unknown"
+    readonly property int titleHardMax: 150
+    // Width the bar gives to the title so the left group matches the right one.
+    // -1 means "size to the text" (standalone use).
+    property int availableTitleWidth: -1
 
-    readonly property string stableArtUrl: artCache[activePkey] ?? ""
+    TextMetrics {
+        id: titleMetrics
+        text: root.pillTitle
+        font.family: Theme.fontFamily
+        font.pixelSize: 11
+    }
 
-    property bool popupOpen: false
+    // Ancho del título: el que imponga la barra o, si no, el del texto con tope.
+    readonly property int titleMaxWidth: root.availableTitleWidth > 0
+        ? root.availableTitleWidth
+        : Math.min(root.titleHardMax, Math.max(40, Math.ceil(titleMetrics.advanceWidth) + 2))
+
+    property bool isOpened: false
 
     function togglePopup() {
-        if (root.player === null)
+        if (root.isOpened) {
+            root.isOpened = false
             return
-        HubService.toggle(0, root)
+        }
+        PopupManager.openExclusive(PopupManager.musicId)
+        root.isOpened = true
     }
 
-    onPopupOpenChanged: {
-        if (!popupOpen)
+    onIsOpenedChanged: {
+        if (!root.isOpened)
             PopupManager.notifyClosed(PopupManager.musicId)
     }
 
@@ -85,7 +78,7 @@ PillBase {
         target: PopupManager
         function onCloseRequested(id) {
             if (id === PopupManager.musicId)
-                root.popupOpen = false
+                root.isOpened = false
         }
     }
 
@@ -101,11 +94,13 @@ PillBase {
             width: 20; height: 20; radius: 10
             color: "transparent"
             clip: true
+            visible: SettingsService.musicArtwork
             Image {
                 anchors.fill: parent
-                source: root.stableArtUrl !== ""
-                    ? root.stableArtUrl
+                source: MediaService.stableArtUrl !== ""
+                    ? MediaService.stableArtUrl
                     : root.defaultArtPath
+                sourceSize: Qt.size(40, 40)
                 fillMode: Image.PreserveAspectCrop
                 cache: true; asynchronous: true
                 opacity: root.player !== null ? 1.0 : 0.35
@@ -117,43 +112,42 @@ PillBase {
             }
         }
 
-        Row {
-            spacing: 6
+        // Título de la canción actual (marquesina si no cabe).
+        Item {
             Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: titleScroll.width
+            Layout.preferredHeight: titleScroll.height
             opacity: root.player !== null ? 1 : 0.45
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
-            MusicSvgButton {
-                size: root.buttonSize + 4
-                iconPath: root.iconsPath + "rewind.svg"
-                btnEnabled: root.player?.canGoPrevious ?? false
-                onClicked: root.player?.previous()
-            }
-            MusicSvgButton {
-                size: root.buttonSize + 4
-                iconPath: root.playing
-                    ? root.iconsPath + "pause.svg"
-                    : root.iconsPath + "play.svg"
-                btnEnabled: root.player?.canTogglePlaying ?? false
-                onClicked: root.player?.togglePlaying()
-            }
-            MusicSvgButton {
-                size: root.buttonSize + 4
-                iconPath: root.iconsPath + "rewind.svg"
-                iconRot: 180
-                btnEnabled: root.player?.canGoNext ?? false
-                onClicked: root.player?.next()
+            ScrollingText {
+                id: titleScroll
+                text: root.pillTitle
+                maxWidth: root.titleMaxWidth
+                fontSize: 11
+                color: Theme.inkSurf
+                scrollSpeed: SettingsService.marqueeSpeed
+                centerWhenFits: true
             }
         }
     }
 
+    // Cava de fondo de la píldora: visible siempre; en Material se dibuja
+    // encima del fondo plano y debajo del contenido.
+    CavaBackdrop {
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: Math.max(0, root.width - 28)
+        radius: root.capsuleHeight / 2
+        shown: SettingsService.musicCava && root.player !== null
+        animating: root.playing
+        z: Theme.glassMode ? -1 : 0.5
+    }
+
     TapHandler {
-        acceptedButtons: Qt.RightButton
-        onTapped: {
-            if (root.player === null)
-                return
-            HubService.toggle(0, root)
-        }
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onTapped: root.togglePopup()
     }
 
     WheelHandler {

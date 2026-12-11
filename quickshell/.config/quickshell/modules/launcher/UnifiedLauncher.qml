@@ -29,9 +29,20 @@ PanelWindow {
 
     readonly property int mode: LauncherService.mode
     readonly property bool isOpened: LauncherService.isOpened
+    // Modes instantiated on first access; Apps (0) and Clipboard (3) are eager.
+    property int loadedModes: (1 << LauncherService.modeApps)
+        | (1 << LauncherService.modeClipboard)
+
+    // Enter flash tinted with the theme accent (white + primary).
+    readonly property color flashColor: Qt.rgba(
+        0.3 + 0.7 * Theme.primary.r,
+        0.3 + 0.7 * Theme.primary.g,
+        0.3 + 0.7 * Theme.primary.b,
+        1)
 
     property string activeWallpaperPath: ""
-    property real boxW: mode === LauncherService.modeWallpapers ? 960 : 660
+    property real boxW: mode === LauncherService.modeWallpapers ? 960
+        : mode === LauncherService.modeEmoji ? 760 : 660
     property real boxH: mode === LauncherService.modeWallpapers ? 540
         : mode === LauncherService.modeWeb ? 440 : 480
 
@@ -43,6 +54,7 @@ PanelWindow {
     WallpaperService { id: wallpaperService }
 
     onModeChanged: {
+        loadedModes |= (1 << mode)
         if (mode === LauncherService.modeWallpapers)
             ensureWallpaperPath()
     }
@@ -55,37 +67,48 @@ PanelWindow {
     }
 
     function ensureWallpaperPath() {
-        if (wallGrid.currentPath === "" && AppPaths.homeDir !== "")
-            wallGrid.currentPath = AppPaths.wallpapersPath
+        if (wallLoader.item && wallLoader.item.currentPath === "" && AppPaths.homeDir !== "")
+            wallLoader.item.currentPath = AppPaths.wallpapersPath
     }
 
     function handleUp() {
         if (mode === LauncherService.modeApps)
             appsView.moveSelection(-1)
         else if (mode === LauncherService.modeWeb)
-            webView.moveSelection(-1)
+            webLoader.item.moveSelection(-1)
         else if (mode === LauncherService.modeClipboard)
             clipboardView.moveSelection(-1)
+        else if (mode === LauncherService.modeEmoji)
+            emojiLoader.item.moveVertical(-1)
     }
 
     function handleDown() {
         if (mode === LauncherService.modeApps)
             appsView.moveSelection(1)
         else if (mode === LauncherService.modeWeb)
-            webView.moveSelection(1)
+            webLoader.item.moveSelection(1)
         else if (mode === LauncherService.modeClipboard)
             clipboardView.moveSelection(1)
+        else if (mode === LauncherService.modeEmoji)
+            emojiLoader.item.moveVertical(1)
+    }
+
+    function handleHorizontal(delta) {
+        if (mode === LauncherService.modeEmoji)
+            emojiLoader.item.moveHorizontal(delta)
     }
 
     function handleEnter(inTerminal) {
         if (mode === LauncherService.modeApps)
             appsView.activateCurrent(inTerminal)
         else if (mode === LauncherService.modeWallpapers)
-            wallGrid.applySelected()
+            wallLoader.item.applySelected()
         else if (mode === LauncherService.modeClipboard)
             clipboardView.copyCurrent()
+        else if (mode === LauncherService.modeEmoji)
+            emojiLoader.item.activateCurrent()
         else
-            webView.activateCurrent(inTerminal)
+            webLoader.item.activateCurrent(inTerminal)
     }
 
     Connections {
@@ -98,8 +121,8 @@ PanelWindow {
         function onQueryChanged() {
             if (searchInput.text !== LauncherService.query)
                 searchInput.text = LauncherService.query
-            if (launcher.mode === LauncherService.modeWallpapers)
-                wallGrid.searchText = LauncherService.query
+            if (launcher.mode === LauncherService.modeWallpapers && wallLoader.item)
+                wallLoader.item.searchText = LauncherService.query
         }
     }
 
@@ -123,7 +146,7 @@ PanelWindow {
             Rectangle {
                 anchors.fill: parent
                 radius: 16
-                color: Theme.surface
+                color: Theme.glassMode ? Theme.surface : Theme.surfaceContainerHigh
                 border.width: 1
                 border.color: Theme.outlineVariant
                 clip: true
@@ -142,10 +165,13 @@ PanelWindow {
                         id: searchInput
                         Layout.fillWidth: true
                         Layout.preferredHeight: 48
+                        accentColor: Theme.glassAccentLauncher
                         iconSource: AppPaths.iconsDir + (launcher.mode === LauncherService.modeWeb
                             ? "globe.svg"
                             : launcher.mode === LauncherService.modeClipboard
                             ? "clipboard-attachment.svg"
+                            : launcher.mode === LauncherService.modeEmoji
+                            ? "emoji.svg"
                             : "magnifying.svg")
                         placeholderText: launcher.mode === LauncherService.modeApps
                             ? "Search applications..."
@@ -153,6 +179,8 @@ PanelWindow {
                             ? "Search wallpapers..."
                             : launcher.mode === LauncherService.modeClipboard
                             ? "Search clipboard..."
+                            : launcher.mode === LauncherService.modeEmoji
+                            ? "Search emojis..."
                             : "Search the web with Zen..."
                         onTextEdited: LauncherService.query = text
 
@@ -161,10 +189,13 @@ PanelWindow {
                                 && launcher.mode === LauncherService.modeWallpapers
                             const clipboardDelete = event.key === Qt.Key_Delete
                                 && launcher.mode === LauncherService.modeClipboard
+                            const emojiNav = (event.key === Qt.Key_Left || event.key === Qt.Key_Right)
+                                && launcher.mode === LauncherService.modeEmoji
+                                && LauncherService.query === ""
                             if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab
                                 || event.key === Qt.Key_Up || event.key === Qt.Key_Down
                                 || event.key === Qt.Key_Return || event.key === Qt.Key_Enter
-                                || wallpaperNav || clipboardDelete)
+                                || wallpaperNav || emojiNav || clipboardDelete)
                                 event.accepted = true
                         }
 
@@ -183,11 +214,23 @@ PanelWindow {
                             } else if (event.key === Qt.Key_Down) {
                                 launcher.handleDown()
                                 event.accepted = true
-                            } else if (event.key === Qt.Key_Left && launcher.mode === LauncherService.modeWallpapers) {
-                                wallGrid.selectPrevious()
+                            } else if (event.key === Qt.Key_Left
+                                && (launcher.mode === LauncherService.modeWallpapers
+                                    || (launcher.mode === LauncherService.modeEmoji
+                                        && LauncherService.query === ""))) {
+                                if (launcher.mode === LauncherService.modeWallpapers)
+                                    wallLoader.item.selectPrevious()
+                                else
+                                    launcher.handleHorizontal(-1)
                                 event.accepted = true
-                            } else if (event.key === Qt.Key_Right && launcher.mode === LauncherService.modeWallpapers) {
-                                wallGrid.selectNext()
+                            } else if (event.key === Qt.Key_Right
+                                && (launcher.mode === LauncherService.modeWallpapers
+                                    || (launcher.mode === LauncherService.modeEmoji
+                                        && LauncherService.query === ""))) {
+                                if (launcher.mode === LauncherService.modeWallpapers)
+                                    wallLoader.item.selectNext()
+                                else
+                                    launcher.handleHorizontal(1)
                                 event.accepted = true
                             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                                 launcher.handleEnter(ctrl)
@@ -206,6 +249,9 @@ PanelWindow {
                                 event.accepted = true
                             } else if (ctrl && event.key === Qt.Key_4) {
                                 LauncherService.setMode(LauncherService.modeClipboard)
+                                event.accepted = true
+                            } else if (ctrl && event.key === Qt.Key_5) {
+                                LauncherService.setMode(LauncherService.modeEmoji)
                                 event.accepted = true
                             } else if (event.key === Qt.Key_Delete && launcher.mode === LauncherService.modeClipboard) {
                                 if (event.modifiers & Qt.ShiftModifier)
@@ -234,27 +280,36 @@ PanelWindow {
                             onLaunched: LauncherService.close()
                         }
 
-                        WallpaperGrid {
-                            id: wallGrid
+                        Loader {
+                            id: wallLoader
                             anchors.fill: parent
-                            visible: launcher.mode === LauncherService.modeWallpapers
-                            embedded: true
-                            service: wallpaperService
-                            activeWallpaperPath: launcher.activeWallpaperPath
-                            iconsPath: AppPaths.iconsDir
-                            onWallpaperSelected: path => {
-                                launcher.activeWallpaperPath = path
-                                wallpaperService.apply(path)
+                            active: (launcher.loadedModes & (1 << LauncherService.modeWallpapers)) !== 0
+                            sourceComponent: WallpaperGrid {
+                                anchors.fill: parent
+                                visible: launcher.mode === LauncherService.modeWallpapers
+                                embedded: true
+                                service: wallpaperService
+                                activeWallpaperPath: launcher.activeWallpaperPath
+                                iconsPath: AppPaths.iconsDir
+                                onWallpaperSelected: path => {
+                                    launcher.activeWallpaperPath = path
+                                    wallpaperService.apply(path)
+                                }
+                                onCloseRequested: LauncherService.close()
                             }
-                            onCloseRequested: LauncherService.close()
+                            onItemChanged: launcher.ensureWallpaperPath()
                         }
 
-                        WebView {
-                            id: webView
+                        Loader {
+                            id: webLoader
                             anchors.fill: parent
-                            visible: launcher.mode === LauncherService.modeWeb
-                            query: LauncherService.query
-                            onLaunched: LauncherService.close()
+                            active: (launcher.loadedModes & (1 << LauncherService.modeWeb)) !== 0
+                            sourceComponent: WebView {
+                                anchors.fill: parent
+                                visible: launcher.mode === LauncherService.modeWeb
+                                query: LauncherService.query
+                                onLaunched: LauncherService.close()
+                            }
                         }
 
                         ClipboardView {
@@ -263,6 +318,18 @@ PanelWindow {
                             visible: launcher.mode === LauncherService.modeClipboard
                             query: LauncherService.query
                             onCopied: LauncherService.close()
+                        }
+
+                        Loader {
+                            id: emojiLoader
+                            anchors.fill: parent
+                            active: (launcher.loadedModes & (1 << LauncherService.modeEmoji)) !== 0
+                            sourceComponent: EmojiView {
+                                anchors.fill: parent
+                                visible: launcher.mode === LauncherService.modeEmoji
+                                query: LauncherService.query
+                                onCopied: LauncherService.close()
+                            }
                         }
                     }
 
@@ -274,12 +341,24 @@ PanelWindow {
                             ? "Left/Right browse \u00b7 Enter apply \u00b7 Tab mode \u00b7 Esc close"
                             : launcher.mode === LauncherService.modeClipboard
                             ? "Up/Down navigate \u00b7 Enter copy \u00b7 Del remove \u00b7 Shift+Del clear \u00b7 preview at right \u00b7 Esc close"
+                            : launcher.mode === LauncherService.modeEmoji
+                            ? "Arrows navigate \u00b7 Enter copy \u00b7 Tab mode \u00b7 Esc close"
                             : "Up/Down navigate \u00b7 Enter open in Zen \u00b7 Ctrl+Enter private \u00b7 Tab mode \u00b7 Esc close"
                         color: Theme.inkSurfVar
                         opacity: 0.5
                         font.pixelSize: 10
                         horizontalAlignment: Text.AlignHCenter
                     }
+                }
+
+                // Enter-only CRT flash (tinted with the accent).
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 16
+                    color: launcher.flashColor
+                    opacity: overlay.flash
+                    visible: overlay.flash > 0.001
+                    z: 10
                 }
             }
         }

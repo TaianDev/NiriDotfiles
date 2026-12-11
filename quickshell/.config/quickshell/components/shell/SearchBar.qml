@@ -33,9 +33,15 @@ TextField {
 
     background: Rectangle {
         radius: 24
-        color: Theme.surfaceVariant
-        border.width: 1
-        border.color: root.activeFocus ? root.accentColor : Theme.outline
+        color: Theme.surfaceControlFillLauncher(root.accentColor)
+        border.width: Theme.containerBorderWidth
+        border.color: root.activeFocus
+            ? root.accentColor
+            : (Theme.glassMode
+                ? Theme.surfaceControlBorderLauncher(root.accentColor)
+                : Theme.outlineVariant)
         Behavior on border.color { ColorAnimation { duration: 150 } }
+
+        SurfaceHighlight { cornerRadius: parent.radius }
     }
 }

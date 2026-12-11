@@ -154,7 +154,7 @@ PillBase {
                         sourceSize.width: 12; sourceSize.height: 12
                         fillMode: Image.PreserveAspectFit
                         layer.enabled: true
-                        layer.effect: ColorOverlay { color: Theme.primary }
+                        layer.effect: ColorOverlay { color: Theme.softPrimary }
                     }
                     SequentialAnimation {
                         id: tmIconBlinker
@@ -168,9 +168,13 @@ PillBase {
             }
 
             AppText {
-                text: Qt.formatDateTime(sysClock.date, "HH:mm") + " \u2022 " +
-                    Qt.formatDateTime(sysClock.date, "ddd, dd/MM") + " \u2022 " + root.tempString
-                color: Theme.primary
+                text: Qt.formatDateTime(sysClock.date,
+                        SettingsService.clockSeconds
+                            ? (SettingsService.clock24h ? "HH:mm:ss" : "h:mm:ss AP")
+                            : (SettingsService.clock24h ? "HH:mm" : "h:mm AP"))
+                    + " \u2022 " + Qt.formatDateTime(sysClock.date, SettingsService.dateFormat)
+                    + (SettingsService.barWeather ? " \u2022 " + root.tempString : "")
+                color: Theme.softPrimary
                 font.pixelSize: 12
                 font.bold: true
             }
@@ -198,15 +202,15 @@ PillBase {
 
             AppText {
                 text: TimeUtils.formatMSS(root.swElapsedMs)
-                color: Theme.primary; font.pixelSize: 14; font.bold: true
+                color: Theme.softPrimary; font.pixelSize: 14; font.bold: true
             }
 
             Rectangle { width: 24; height: 24; radius: 6; color: Qt.rgba(1, 1, 1, 0.1)
-                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + "stop.svg"; size: 12; tint: Theme.primary }
+                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + "stop.svg"; size: 12; tint: Theme.softPrimary }
                 MouseArea { anchors.fill: parent; onClicked: { if (root.currentViewState !== "stopwatch") return; root.swRunning = false; root.swElapsedMs = 0; root.showSwControls = false; if (root.tmActive) root.activeInstance = 2 } }
             }
             Rectangle { width: 24; height: 24; radius: 6; color: Qt.rgba(224/255, 108/255, 117/255, 0.2)
-                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + (root.swRunning ? "pause.svg" : "play.svg"); size: 12; tint: Theme.err }
+                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + (root.swRunning ? "pause.svg" : "play.svg"); size: 12; tint: Theme.softError }
                 MouseArea { anchors.fill: parent; onClicked: { if (root.currentViewState !== "stopwatch") return; root.swRunning = !root.swRunning } }
             }
         }
@@ -230,15 +234,15 @@ PillBase {
 
             AppText {
                 text: TimeUtils.formatHMSSecs(root.tmTotalSecs)
-                color: Theme.primary; font.pixelSize: 14; font.bold: true
+                color: Theme.softPrimary; font.pixelSize: 14; font.bold: true
             }
 
             Rectangle { width: 24; height: 24; radius: 6; color: Qt.rgba(1, 1, 1, 0.1)
-                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + "stop.svg"; size: 12; tint: Theme.primary }
+                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + "stop.svg"; size: 12; tint: Theme.softPrimary }
                 MouseArea { anchors.fill: parent; onClicked: { if (root.currentViewState !== "timer") return; root.tmRunning = false; root.tmActive = false; root.tmTotalSecs = 0; root.showTmControls = false; if (root.swElapsedMs > 0 || root.swRunning) root.activeInstance = 1 } }
             }
             Rectangle { width: 24; height: 24; radius: 6; color: Qt.rgba(180/255, 219/255, 146/255, 0.2)
-                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + (root.tmRunning ? "pause.svg" : "play.svg"); size: 12; tint: Theme.primary }
+                SvgIcon { anchors.centerIn: parent; source: root.iconsPath + (root.tmRunning ? "pause.svg" : "play.svg"); size: 12; tint: Theme.softPrimary }
                 MouseArea { anchors.fill: parent; onClicked: { if (root.currentViewState !== "timer") return; root.tmRunning = !root.tmRunning } }
             }
         }
@@ -260,7 +264,7 @@ PillBase {
                 layer.effect: ColorOverlay { color: Theme.inkSurf }
             }
 
-            AppText { text: "Time's up!"; color: Theme.err; font.pixelSize: 14; font.bold: true }
+            AppText { text: "Time's up!"; color: Theme.softError; font.pixelSize: 14; font.bold: true }
         }
 
         MouseArea {

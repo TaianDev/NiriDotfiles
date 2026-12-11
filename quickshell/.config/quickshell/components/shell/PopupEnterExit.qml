@@ -35,7 +35,7 @@ Item {
             anchors.fill: parent
             radius: root.cornerRadius
             color: root.panelColor
-            border.width: 1
+            border.width: Theme.surfaceBorderWidth
             border.color: Theme.alpha(Theme.outlineVariant, root.borderAlpha)
             clip: true
 

@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import "../../core"
+import "../../services"
 
 // MorphMenu — menú que "nace" desde su píldora y hace morph hasta su tamaño final.
 // La caja es un Shape con las esquinas superiores CÓNCAVAS (fillets invertidos que
@@ -20,6 +21,12 @@ PanelWindow {
     property real expandedWidth: 360
     property real expandedHeight: 440
     property real slideIn: 8
+    // Horizontal breathing room kept from the screen edges when the menu is
+    // anchored to a widget near a corner (e.g. the music or tray pill).
+    property real screenMargin: 12
+
+    // Global animation toggle/speed from Settings (0 = instant).
+    readonly property real _animMul: SettingsService.animations ? SettingsService.animationFactor : 0
 
     // Radios finales: cóncavo arriba, convexo abajo.
     property real concaveTop: 14
@@ -33,12 +40,18 @@ PanelWindow {
 
     signal requestClose()
 
-    // Rect final del menú: centrado sobre la píldora y pegado al borde de la barra.
-    readonly property rect expandedRect: Qt.rect(
-        collapsedRect.x + collapsedRect.width / 2 - expandedWidth / 2,
-        anchorBottom,
-        expandedWidth,
-        expandedHeight)
+    // Rect final del menú: centrado sobre la píldora y pegado al borde de la
+    // barra, pero sin salirse de la pantalla.
+    readonly property rect expandedRect: {
+        var w = expandedWidth
+        var h = expandedHeight
+        var x = collapsedRect.x + collapsedRect.width / 2 - w / 2
+        if (menu.screen && menu.screen.width > 0) {
+            var maxX = menu.screen.width - w - menu.screenMargin
+            x = Math.max(menu.screenMargin, Math.min(maxX, x))
+        }
+        return Qt.rect(x, anchorBottom, w, h)
+    }
 
     // ── Geometría animada de la caja ──
     property bool _opening: false
@@ -52,39 +65,59 @@ PanelWindow {
     readonly property real effTopC: Math.max(0, Math.min(menu.concaveTop, boxW / 2))
     readonly property real effBotR: Math.max(0, Math.min(menu.cornerBottom, boxH / 2))
 
-    Behavior on boxX { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on boxY { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on boxW { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on boxH { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on boxX { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200 * menu._animMul; easing.type: Easing.OutCubic } }
+    Behavior on boxY { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200 * menu._animMul; easing.type: Easing.OutCubic } }
+    Behavior on boxW { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200 * menu._animMul; easing.type: Easing.OutCubic } }
+    Behavior on boxH { enabled: !menu._opening && !menu._closing; NumberAnimation { duration: 200 * menu._animMul; easing.type: Easing.OutCubic } }
 
     // Apertura: OutBack con overshoot sutil, 320 ms.
     ParallelAnimation {
         id: openAnim
-        NumberAnimation { target: menu; property: "boxX"; to: menu.expandedRect.x; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
-        NumberAnimation { target: menu; property: "boxY"; to: menu.expandedRect.y; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
-        NumberAnimation { target: menu; property: "boxW"; to: menu.expandedRect.width; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
-        NumberAnimation { target: menu; property: "boxH"; to: menu.expandedRect.height; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
-        onFinished: menu._opening = false
+        NumberAnimation { target: menu; property: "boxX"; to: menu.expandedRect.x; duration: 320 * menu._animMul; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
+        NumberAnimation { target: menu; property: "boxY"; to: menu.expandedRect.y; duration: 320 * menu._animMul; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
+        NumberAnimation { target: menu; property: "boxW"; to: menu.expandedRect.width; duration: 320 * menu._animMul; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
+        NumberAnimation { target: menu; property: "boxH"; to: menu.expandedRect.height; duration: 320 * menu._animMul; easing.type: Easing.OutBack; easing.overshoot: 1.18 }
+        onFinished: {
+            menu._opening = false
+            if (menu._pendingResize) {
+                menu._pendingResize = false
+                menu.applyExpandedRect()
+            }
+        }
     }
 
     // Cierre: ~200 ms.
     ParallelAnimation {
         id: closeAnim
-        NumberAnimation { target: menu; property: "boxX"; to: menu.collapsedRect.x; duration: 200; easing.type: Easing.OutCubic }
-        NumberAnimation { target: menu; property: "boxY"; to: menu.anchorBottom; duration: 200; easing.type: Easing.OutCubic }
-        NumberAnimation { target: menu; property: "boxW"; to: menu.collapsedRect.width; duration: 200; easing.type: Easing.OutCubic }
-        NumberAnimation { target: menu; property: "boxH"; to: menu.collapsedRect.height; duration: 200; easing.type: Easing.OutCubic }
+        NumberAnimation { target: menu; property: "boxX"; to: menu.collapsedRect.x; duration: 200 * menu._animMul; easing.type: Easing.OutCubic }
+        NumberAnimation { target: menu; property: "boxY"; to: menu.anchorBottom; duration: 200 * menu._animMul; easing.type: Easing.OutCubic }
+        NumberAnimation { target: menu; property: "boxW"; to: menu.collapsedRect.width; duration: 200 * menu._animMul; easing.type: Easing.OutCubic }
+        NumberAnimation { target: menu; property: "boxH"; to: menu.collapsedRect.height; duration: 200 * menu._animMul; easing.type: Easing.OutCubic }
         onFinished: menu._closing = false
     }
 
     // Resize suave cuando cambia el tamaño expandido estando abierto (pestañas).
-    onExpandedRectChanged: {
-        if (!menu.expandedRect || !menu.open || menu._opening || menu._closing)
+    // Si el cambio llega durante la animación de apertura, se aplica justo al
+    // terminar para que el menú no se quede con el tamaño de la pestaña anterior.
+    property bool _pendingResize: false
+
+    function applyExpandedRect() {
+        if (!menu.expandedRect || !menu.open || menu._closing)
             return
         menu.boxX = menu.expandedRect.x
         menu.boxY = menu.expandedRect.y
         menu.boxW = menu.expandedRect.width
         menu.boxH = menu.expandedRect.height
+    }
+
+    onExpandedRectChanged: {
+        if (!menu.expandedRect || !menu.open || menu._closing)
+            return
+        if (menu._opening) {
+            menu._pendingResize = true
+            return
+        }
+        menu.applyExpandedRect()
     }
 
     // ── Superficie fullscreen (Overlay) ──
@@ -180,22 +213,23 @@ PanelWindow {
     // Entrada escalonada del contenido.
     SequentialAnimation {
         id: contentEnter
-        PauseAnimation { duration: 100 }
+        PauseAnimation { duration: 100 * menu._animMul }
         ParallelAnimation {
-            NumberAnimation { target: contentWrap; property: "opacity"; to: 1; duration: 220; easing.type: Easing.OutCubic }
-            NumberAnimation { target: contentShift; property: "y"; from: -menu.slideIn; to: 0; duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { target: contentWrap; property: "opacity"; to: 1; duration: 220 * menu._animMul; easing.type: Easing.OutCubic }
+            NumberAnimation { target: contentShift; property: "y"; from: -menu.slideIn; to: 0; duration: 260 * menu._animMul; easing.type: Easing.OutCubic }
         }
     }
 
     NumberAnimation {
         id: contentExit
-        target: contentWrap; property: "opacity"; to: 0; duration: 120; easing.type: Easing.InCubic
+        target: contentWrap; property: "opacity"; to: 0; duration: 120 * menu._animMul; easing.type: Easing.InCubic
     }
 
     onOpenChanged: {
         if (menu.open) {
             menu._opening = true
             menu._closing = false
+            menu._pendingResize = false
             menu.boxX = menu.collapsedRect.x
             menu.boxY = menu.anchorBottom
             menu.boxW = menu.collapsedRect.width
@@ -208,6 +242,7 @@ PanelWindow {
         } else {
             menu._opening = false
             menu._closing = true
+            menu._pendingResize = false
             contentEnter.stop()
             contentExit.restart()
             closeAnim.restart()

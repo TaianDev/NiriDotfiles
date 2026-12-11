@@ -3,151 +3,83 @@ import QtQuick.Layouts
 import "../../core"
 import "../../services"
 import "../../components"
-import "../network/popup"
-import "../music"
 import "."
 
-// Sección Home: avatar+stats | controles de red | música (3 columnas).
+// Home: System con sliders debajo, Privacy vertical y Quick settings a la derecha.
+// La música vive en su menú independiente desde la píldora de la barra.
 Item {
     id: root
 
-    property int netPage: 0
-
-    implicitWidth: 940
-    implicitHeight: 430
+    implicitWidth: 688
+    implicitHeight: 306
 
     RowLayout {
         anchors.fill: parent
-        spacing: 14
+        spacing: 10
 
-        // ── Columna 1: avatar + stats ──
-        UserStats {
-            Layout.fillWidth: true
+        ColumnLayout {
+            Layout.preferredWidth: 288
             Layout.fillHeight: true
-        }
+            spacing: 10
 
-        Rectangle {
-            Layout.fillHeight: true
-            width: 1
-            color: Theme.alpha(Theme.outline, 0.2)
-        }
+            UserStats {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+            }
 
-        // ── Columna 2: red ──
-        Item {
-            id: netHost
-            Layout.preferredWidth: 336
-            Layout.fillHeight: true
-            clip: true
-
-            // Carrusel con slide (como el NetworkPopup original).
             Item {
-                id: carrusel
-                width: netHost.width * 2
-                height: netHost.height
-                x: root.netPage === 0 ? 0 : -netHost.width
-                Behavior on x {
-                    NumberAnimation { duration: 350; easing.type: Easing.OutQuart }
-                }
+                Layout.fillWidth: true
+                Layout.preferredHeight: 128
 
-                // Slot 0: vista principal
-                Item {
-                    width: netHost.width
-                    height: netHost.height
-                    x: 0
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 8
 
-                    NetworkMainView {
-                        anchors.fill: parent
-                        onRequestPage: page => root.netPage = page
-                    }
-                }
-
-                // Slot 1: Wi-Fi / Bluetooth
-                Item {
-                    width: netHost.width
-                    height: netHost.height
-                    x: netHost.width
-
-                    RowLayout {
-                        id: netHeader
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        height: 28
-                        spacing: 8
-
-                        AppText {
-                            text: "‹ Back"
-                            color: Theme.primary
-                            font.pixelSize: 13
-                            font.bold: true
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -8
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.netPage = 0
-                            }
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        AppText {
-                            text: root.netPage === 1 ? "Wi-Fi" : "Bluetooth"
-                            color: Theme.inkSurf
-                            font.pixelSize: 13
-                            font.bold: true
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        AppText {
-                            text: "↻"
-                            color: Theme.primary
-                            font.pixelSize: 15
-                            font.bold: true
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -8
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (root.netPage === 1) wifiView.forceRefresh()
-                                    else if (root.netPage === 2) btView.forceRefresh()
-                                }
-                            }
-                        }
+                    M3LevelSlider {
+                        width: 260
+                        height: 30
+                        iconSource: AppPaths.iconsDir + "brightness.svg"
+                        accentColor: Theme.tertiary
+                        value: NetworkStatusService.sysBright
+                        onMoved: value => NetworkStatusService.setBrightness(value)
                     }
 
-                    Item {
-                        anchors.top: netHeader.bottom
-                        anchors.topMargin: 8
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
+                    M3LevelSlider {
+                        width: 260
+                        height: 30
+                        iconSource: AppPaths.iconsDir + "volume.svg"
+                        mutedIconSource: AppPaths.iconsDir + "no-volume.svg"
+                        accentColor: Theme.primary
+                        value: AudioService.volume
+                        muted: AudioService.muted
+                        canMute: true
+                        onMoved: value => AudioService.setVolume(value)
+                        onToggleMuteClicked: AudioService.toggleMute()
+                    }
 
-                        WifiPage {
-                            id: wifiView
-                            anchors.fill: parent
-                            visible: root.netPage === 1
-                        }
-
-                        BluetoothPage {
-                            id: btView
-                            anchors.fill: parent
-                            visible: root.netPage === 2
-                        }
+                    M3LevelSlider {
+                        width: 260
+                        height: 30
+                        iconSource: AppPaths.iconsDir + "mic.svg"
+                        mutedIconSource: AppPaths.iconsDir + "no-mic.svg"
+                        accentColor: Theme.secondary
+                        value: AudioService.micVolume
+                        muted: AudioService.micMuted
+                        canMute: true
+                        onMoved: value => AudioService.setMicVolume(value)
+                        onToggleMuteClicked: AudioService.toggleMicMute()
                     }
                 }
             }
         }
 
-        Rectangle {
+        PrivacyModule {
+            Layout.preferredWidth: 196
             Layout.fillHeight: true
-            width: 1
-            color: Theme.alpha(Theme.outline, 0.2)
         }
 
-        // ── Columna 3: música ──
-        MusicSection {
-            Layout.fillWidth: true
+        QuickSettings {
+            Layout.preferredWidth: 184
             Layout.fillHeight: true
         }
     }

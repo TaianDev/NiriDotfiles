@@ -29,9 +29,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 14
-        color: Theme.alpha(Theme.surfaceVariant, 0.5)
-        border.width: 1
-        border.color: Theme.alpha(Theme.outline, 0.25)
+        color: Theme.glassMode ? Theme.surfaceOverlay(Theme.surfaceVariant, 0.5) : Theme.surfaceContainerHigh
+        border.width: Theme.surfaceBorderWidth
+        border.color: Theme.glassMode ? Theme.surfaceOverlay(Theme.outline, 0.25) : Theme.outlineVariant
     }
 
     RowLayout {

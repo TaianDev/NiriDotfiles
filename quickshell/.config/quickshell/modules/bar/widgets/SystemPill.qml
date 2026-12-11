@@ -20,19 +20,19 @@ PillBase {
         ResourceMeter {
             value: root.cpuUsage
             iconPath: Qt.resolvedUrl("../../../assets/icons/cpu.svg")
-            activeColor: Theme.primary
+            activeColor: Theme.softPrimary
             suffix: "%"
         }
         ResourceMeter {
             value: root.ramUsage
             iconPath: Qt.resolvedUrl("../../../assets/icons/ram.svg")
-            activeColor: Theme.secondary
+            activeColor: Theme.softSecondary
             suffix: "%"
         }
         ResourceMeter {
             value: root.tempValue
             iconPath: Qt.resolvedUrl("../../../assets/icons/temperature.svg")
-            activeColor: Theme.tertiary
+            activeColor: Theme.softTertiary
             suffix: "°"
         }
     }
@@ -41,8 +41,12 @@ PillBase {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
         onClicked: {
-            if (mouse.button === Qt.RightButton)
-                Quickshell.execDetached(["kitty", "--class", "kitty-floating-btop", "btop"])
+            if (mouse.button === Qt.RightButton) {
+                const t = SettingsService.terminal
+                Quickshell.execDetached(t === "kitty"
+                    ? [t, "--class", "kitty-floating-btop", "btop"]
+                    : [t, "-e", "btop"])
+            }
         }
     }
 }

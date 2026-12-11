@@ -224,10 +224,10 @@ Item {
                                 id: wifiIcn
                                 anchors.fill: parent
                                 source: model.signal > 75
-                                        ? root.iconsPath + "wifi-full.svg"
+                                        ? root.iconsPath + "wifi-full1.svg"
                                         : model.signal > 40
-                                            ? root.iconsPath + "wifi-medium.svg"
-                                            : root.iconsPath + "wifi-low.svg"
+                                            ? root.iconsPath + "wifi-medium2.svg"
+                                            : root.iconsPath + "wifi-low1.svg"
                                 visible: false
                             }
                             ColorOverlay {
@@ -274,7 +274,7 @@ Item {
                             }
                             ColorOverlay {
                                 anchors.fill: lockIcn; source: lockIcn
-                                color: Qt.rgba(1,1,1,0.35)
+                                color: Theme.isLight ? Theme.alpha(Theme.inkSurf, 0.6) : Qt.rgba(1,1,1,0.35)
                             }
                         }
 
@@ -287,7 +287,7 @@ Item {
 
                             AppText {
                                 text: "Forget"
-                                color: Theme.err
+                                color: Theme.softError
                                 font.pixelSize: 11
                                 font.bold: true
                                 anchors.centerIn: parent
@@ -330,7 +330,7 @@ Item {
                 ColorOverlay {
                     anchors.fill: refreshIcn
                     source: refreshIcn
-                    color: Theme.primary
+                    color: Theme.softPrimary
                 }
                 RotationAnimation on rotation {
                     running: root.refreshing
@@ -343,7 +343,7 @@ Item {
 
             AppText {
                 text: "Searching..."
-                color: Theme.primary
+                color: Theme.softPrimary
                 font.pixelSize: 12
                 anchors.horizontalCenter: parent.horizontalCenter
             }

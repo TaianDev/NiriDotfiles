@@ -36,7 +36,7 @@ Item {
                 ? root.iconsPath + "bluetooth.svg"
                 : root.iconsPath + "no-bluetooth.svg"
             size: 13
-            tint: Theme.secondary
+            tint: Theme.softSecondary
         }
 
         ScrollingText {
@@ -45,7 +45,7 @@ Item {
             text:    root.deviceName
             maxWidth: 52
             fontSize: 11
-            color: Theme.secondary
+            color: Theme.softSecondary
         }
 
         AppText {

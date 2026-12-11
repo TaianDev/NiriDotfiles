@@ -28,7 +28,6 @@ spawn-at-startup "awww-daemon"
 // spawn-at-startup "kdeconnect-indicator"
 spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP"
 // Utilities & Daemons
-spawn-sh-at-startup "GSK_RENDERER=gl swayosd-server --top-margin 0.95"
 
 // Idle / lock / suspend (see scripts/idle.sh)
 spawn-at-startup "sh" "-c" "~/.config/niri/scripts/idle.sh"
